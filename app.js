@@ -219,14 +219,18 @@
     let items = LISTINGS.filter(l => l.type === "mali");
     if (cat !== "All") items = items.filter(l => l.cat === cat);
     for (const [k, v] of Object.entries(state.chips)) {
-      if (k === "maliPrice") items = items.filter(l => l.price <= Number(v));
-      if (k === "maliNear") items = items.filter(l => l.distance <= Number(v));
+      if (k === "maliPrice" && v) items = items.filter(l => l.price <= Number(v));
+      if (k === "maliNear" && v) items = items.filter(l => l.distance <= Number(v));
     }
     return `
       <div class="greeting"><div><h1>Mali</h1><div class="sub">${ICONS.pin} ${esc(state.estate)}, Nairobi · neighbour-to-neighbour</div></div></div>
       ${searchPill("Search items for sale...", "filters")}
       ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], state.chips.maliCat, "maliCat")}
-      ${pills([["Nearby ≤1 km", "1"], ["Under KES 20k", "20000"], ["Clear", ""]], state.chips.maliPrice, "maliPrice")}
+      <div class="pills">
+        <button type="button" class="pill ${state.chips.maliNear === "1" ? "is-active" : ""}" data-action="chip" data-key="maliNear" data-value="1">Nearby ≤1 km</button>
+        <button type="button" class="pill ${state.chips.maliPrice === "20000" ? "is-active" : ""}" data-action="chip" data-key="maliPrice" data-value="20000">Under KES 20k</button>
+        ${state.chips.maliNear || state.chips.maliPrice ? `<button type="button" class="pill" data-action="clear-chips">Clear filters</button>` : ""}
+      </div>
       ${catCountGrid()}
       <div class="section-head"><h2>New around ${esc(state.estate)}</h2><button type="button" class="text-link" data-page="post">Post an item</button></div>
       ${previewLabel(items.length)}
@@ -430,7 +434,7 @@
         <button type="button" class="row" data-action="toast" data-msg="Account settings live under the profile."><span class="ic">${ICONS.user}</span>Account <span class="chev">${ICONS.chev}</span></button>
         <button type="button" class="row" data-action="toast" data-msg="You have ${state.saved.size} saved listings in this preview."><span class="ic">${ICONS.heart}</span>Saved listings <span class="chev">${ICONS.chev}</span></button>
         <button type="button" class="row" data-action="toast" data-msg="Saved searches sit near Discover and search."><span class="ic">${ICONS.search}</span>Saved searches <span class="chev">${ICONS.chev}</span></button>
-        <button type="button" class="row" data-action="toast" data-msg="Building access appears here only after active membership is confirmed by the server."><span class="ic">${ICONS.home}</span>My Building <span class="chev">${ICONS.chev}</span></button>
+        ${state.activeMember ? `<button type="button" class="row" data-page="mybuilding"><span class="ic">${ICONS.home}</span>My Building <span class="chev">${ICONS.chev}</span></button>` : ""}
         <button type="button" class="row" data-action="toast" data-msg="Notifications settings."><span class="ic">${ICONS.bell}</span>Notifications <span class="chev">${ICONS.chev}</span></button>
         <button type="button" class="row danger" data-action="signout">Log out</button>
       </div>
