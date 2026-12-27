@@ -3,6 +3,7 @@
 
 const AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
 const COOKIE = "bizo_sid";
+const CSRF_COOKIE = "bizo_csrf";
 const maxBody = 6 * 1024 * 1024;
 
 function json(data, status = 200, extraHeaders = {}) {
@@ -29,6 +30,17 @@ async function verifyPassword(password, stored) {
   const [salt] = String(stored || "").split(":");
   if (!salt) return false;
   return (await hashPassword(password, salt)) === stored;
+}
+function csrfFromRequest(request) {
+  const c = request.headers.get("Cookie") || "";
+  const m = c.match(/(?:^|;\s*)bizo_csrf=([^;]+)/);
+  return m ? m[1] : null;
+}
+function ensureCsrf(request) {
+  const existing = csrfFromRequest(request);
+  if (existing && /^[a-f0-9]{32}$/.test(existing)) return { token: existing, cookie: null };
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, "0")).join("");
+  return { token, cookie: `${CSRF_COOKIE}=${token}; SameSite=Lax; Secure; Path=/; Max-Age=86400` };
 }
 function sessionCookie(id, clear) {
   return `${COOKIE}=${clear ? "" : id}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${clear ? 0 : 60 * 60 * 24 * 30}`;
@@ -78,6 +90,13 @@ export default {
 async function api(request, env, url) {
   const p = url.pathname;
   const method = request.method;
+  if (method !== "GET" && method !== "HEAD") {
+    const expected = csrfFromRequest(request);
+    const supplied = request.headers.get("X-CSRF-Token");
+    if (!expected || !supplied || supplied !== expected) {
+      return json({ error: "CSRF token required or invalid" }, 403);
+    }
+  }
   const user = await currentUser(request, env);
 
   /* ---------- Health & public catalog ---------- */
@@ -86,7 +105,9 @@ async function api(request, env, url) {
     return json({ ok: true, db: "preview", listings: check.n, ai: Boolean(env.AI), r2: Boolean(env.PHOTOS), time: now() });
   }
   if (p === "/api/auth/me" && method === "GET") {
-    return json({ user: user ? { id: user.id, phone: user.phone, displayName: user.display_name, phoneVerified: Boolean(user.phone_verified), verificationMethod: user.verification_method || null, verificationTime: user.verification_time || null, verificationActor: user.verification_actor || null } : null });
+    const csrf = ensureCsrf(request);
+    return json({ user: user ? { id: user.id, phone: user.phone, displayName: user.display_name, phoneVerified: Boolean(user.phone_verified), verificationMethod: user.verification_method || null, verificationTime: user.verification_time || null, verificationActor: user.verification_actor || null } : null,
+      csrfToken: csrf.token }, 200, csrf.cookie ? { "Set-Cookie": csrf.cookie } : {});
   }
   if (p === "/api/auth/register" && method === "POST") {
     const b = await request.json();
@@ -136,7 +157,7 @@ async function api(request, env, url) {
     const sql = `SELECT l.*, u.display_name AS seller FROM listings l LEFT JOIN users u ON u.id=l.user_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY l.created_at DESC LIMIT 100`;
     const rows = await env.DB.prepare(sql).bind(...args).all();
     const items = (rows.results || []).map(shapeListing);
-    return json({ items, count: items.length, counts: { mali: items.filter(x => x.type === "mali").length, homes: items.filter(x => x.type === "homes").length, services: items.filter(x => x.type === "services").length } });
+    return json({ items, count: items.length, counts: { mali: items.filter(x => x.type === "mali").length, homes: items.filter(x => x.type === "homes").length, services: items.filter(x => x.type === "services").length, wanted: items.filter(x => x.type === "wanted").length, vehicles: items.filter(x => x.type === "vehicles").length } });
   }
   if (p === "/api/listings" && method === "POST") {
     const deny = requireUser(user); if (deny) return deny;
@@ -149,23 +170,24 @@ async function api(request, env, url) {
     const title = String(fields.title || "").trim();
     const price = Number(fields.price);
     const description = String(fields.description || "").trim();
-    const type = ["mali", "homes", "services"].includes(fields.type) ? fields.type : "mali";
+    const type = ["mali", "homes", "services", "wanted", "vehicles"].includes(fields.type) ? fields.type : "mali";
     const estate = String(fields.estate || "Kilimani").slice(0, 60);
     if (title.length < 3 || !(price > 0) || description.length < 5) return json({ error: "Title, positive price and description required" }, 400);
-    if (!file || !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) return json({ error: "One real image (≤5 MB) is required" }, 400);
-    const ext = (file.type.split("/")[1] || "jpg").replace("jpeg", "jpg").slice(0, 5);
-    const key = `photos/${uid("ph")}.${ext}`;
-    await env.PHOTOS.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+    if (type !== "wanted" && (!file || !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) return json({ error: "One real image (≤5 MB) is required" }, 400);
+    if (file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) return json({ error: "Image must be ≤5 MB" }, 400);
+    const ext = file ? (file.type.split("/")[1] || "jpg").replace("jpeg", "jpg").slice(0, 5) : "";
+    const key = file ? `photos/${uid("ph")}.${ext}` : null;
+    if (file) await env.PHOTOS.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
     const id = uid("lst");
     await env.DB.prepare(`INSERT INTO listings (id,user_id,type,title,description,price,price_label,estate,distance_km,condition,availability,category,photo_key,verification_state,created_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(
       id, user.id, type, title.slice(0, 120), description.slice(0, 2000), Math.round(price),
-      type === "homes" ? "/month" : "", estate, 0.4,
-      String(fields.condition || "Good").slice(0, 30), "Confirm availability",
-      String(fields.category || type).slice(0, 40), key, "not stated", now()
+      type === "homes" ? "/month" : type === "wanted" ? "max budget" : "", estate, 0.4,
+      String(fields.condition || "Good").slice(0, 30), type === "wanted" ? "Looking for" : "Confirm availability",
+      String(fields.category || (type === "wanted" ? "Wanted" : type === "vehicles" ? "Vehicle" : type)).slice(0, 40), key, "not stated", now()
     ).run();
-    await env.DB.prepare("INSERT INTO listing_photos (id,listing_id,r2_key,created_at) VALUES (?,?,?,?)").bind(uid("ph"), id, key, now()).run();
-    return json({ item: shapeListing({ id, user_id: user.id, type, title, description, price: Math.round(price), price_label: type === "homes" ? "/month" : "", estate, distance_km: 0.4, condition: fields.condition || "Good", availability: "Confirm availability", category: fields.category || type, photo_key: key, verification_state: "not stated", created_at: now(), seller: user.display_name }) }, 201);
+    if (key) await env.DB.prepare("INSERT INTO listing_photos (id,listing_id,r2_key,created_at) VALUES (?,?,?,?)").bind(uid("ph"), id, key, now()).run();
+    return json({ item: shapeListing({ id, user_id: user.id, type, title, description, price: Math.round(price), price_label: type === "homes" ? "/month" : type === "wanted" ? "max budget" : "", estate, distance_km: 0.4, condition: fields.condition || "Good", availability: type === "wanted" ? "Looking for" : "Confirm availability", category: fields.category || (type === "wanted" ? "Wanted" : type === "vehicles" ? "Vehicle" : type), photo_key: key, verification_state: "not stated", created_at: now(), seller: user.display_name }) }, 201);
   }
   const mListing = p.match(/^\/api\/listings\/([^/]+)$/);
   if (mListing && method === "GET") {

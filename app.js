@@ -9,7 +9,7 @@
     saved: new Set(), building: null, buildings: [], buildingError: "", filters: { q: "", type: "", estate: "", maxPrice: "", maxDistance: "", category: "" },
     chips: {}, history: [], loading: false, error: "", postError: "", authMode: "login",
     assistant: { open: false, log: [], busy: false },
-    authPromise: null,
+    authPromise: null, csrfToken: "",
   };
 
   const ICONS = {
@@ -41,9 +41,10 @@
   function money(n) { return "KES " + Number(n || 0).toLocaleString("en-KE"); }
   function dist(km) { return km == null ? "Distance not stated" : (km < 1 ? Math.round(km * 1000) + "m" : Number(km).toFixed(1) + " km"); }
   async function api(path, opts = {}) {
-    const res = await fetch(path, { credentials: "same-origin", ...opts, headers: {
-      ...(opts.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(opts.headers || {})
-    } });
+    const method = (opts.method || "GET").toUpperCase();
+    const headers = { ...(opts.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(opts.headers || {}) };
+    if (method !== "GET" && method !== "HEAD" && state.csrfToken) headers["X-CSRF-Token"] = state.csrfToken;
+    const res = await fetch(path, { credentials: "same-origin", ...opts, headers });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
     return data;
@@ -105,10 +106,14 @@
       <button type="submit" class="filter-btn" aria-label="Filters">${ICONS.sliders}</button></form>`;
   }
   function catCountGrid() {
-    const cats = [["Mali", "Items for sale", "mali"], ["Homes", "Rooms & rentals", "homes"], ["Services", "Local providers", "services"]];
-    return `<div class="cat-count-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">${cats.map(([name, sub, type]) => {
+    const cats = [
+      ["Mali", "Items for sale", "mali"], ["Homes", "Rooms & rentals", "homes"],
+      ["Services", "Local providers", "services"], ["Wanted", "Requests", "wanted"],
+      ["Vehicles", "Cars & bikes", "vehicles"]
+    ];
+    return `<div class="cat-count-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">${cats.map(([name, sub, type]) => {
       const n = state.counts[type] || 0;
-      return `<button type="button" class="cat-count-tile" data-page="${type}"><b>${name}</b><span>${sub} · ${n} in ${esc(state.estate)}</span></button>`;
+      return `<button type="button" class="cat-count-tile" data-action="browse-type" data-type="${type}"><b>${name}</b><span>${sub} · ${n}</span></button>`;
     }).join("")}</div>`;
   }
   function trustStrip() {
@@ -164,6 +169,8 @@
       ${previewLabel(grid.length)}<div class="photo-grid">${grid.map(photoCard).join("")}</div>
       <div class="section-head"><h2>Homes &amp; services near you</h2><button type="button" class="text-link" data-page="homes">Explore</button></div>
       ${[activeSet.find(l => l.type === "homes"), activeSet.find(l => l.type === "services")].filter(Boolean).map(listRow).join("")}
+      ${state.items.filter(l => l.type === "wanted" || l.type === "vehicles").length ? `<div class="section-head"><h2>Wanted &amp; vehicles</h2><button type="button" class="text-link" data-action="browse-type" data-type="wanted">Browse</button></div>
+        ${state.items.filter(l => l.type === "wanted" || l.type === "vehicles").map(listRow).join("")}` : ""}
       ${trustStrip()}
       <div class="discover-tail"><div class="promo-market"><div class="promo-copy">
         <h2>Your neighbourhood, all in one place.</h2><p>Find rooms, items and local services around your estate.</p>
@@ -237,20 +244,26 @@
     if (!state.user) return `<div class="greeting"><div><h1>Post on BIZO</h1><div class="sub">Sign in first to publish a listing</div></div></div>
       <div class="gate-card"><div class="gate-icon">${ICONS.lock}</div><h2>Sign in to post</h2><p>BIZO requires sign-in before publishing so neighbours know who listed an item. Your own photograph is required.</p>
       <button type="button" class="cta-main" style="display:block;" data-page="account">Sign in or create account</button></div>`;
-    const dynamic = state.postCategory === "mali"
+    const cat = state.postCategory || "mali";
+    const dynamic = cat === "mali"
       ? `<div class="form-row"><div class="field"><label>Price (KES)</label><input type="number" name="price" min="1" required placeholder="Enter a price" /></div><div class="field"><label>Condition</label><select name="condition"><option>Like new</option><option>Good</option><option>Fair</option></select></div></div>`
-      : state.postCategory === "homes"
+      : cat === "homes"
       ? `<div class="form-row"><div class="field"><label>Monthly rent (KES)</label><input type="number" name="price" min="1" required placeholder="Enter monthly rent" /></div><div class="field"><label>Type</label><select name="condition"><option>Room</option><option>Studio</option><option>Apartment</option></select></div></div>`
-      : `<div class="form-row"><div class="field"><label>Trade</label><select name="category"><option>Plumbing</option><option>Cleaning</option><option>Electrical</option><option>Other</option></select></div><div class="field"><label>Typical charge (KES)</label><input type="number" name="price" min="1" required placeholder="Enter a charge" /></div></div>`;
+      : cat === "services"
+      ? `<div class="form-row"><div class="field"><label>Trade</label><select name="category"><option>Plumbing</option><option>Cleaning</option><option>Electrical</option><option>Other</option></select></div><div class="field"><label>Typical charge (KES)</label><input type="number" name="price" min="1" required placeholder="Enter a charge" /></div></div>`
+      : cat === "wanted"
+      ? `<div class="form-row"><div class="field"><label>Max budget (KES)</label><input type="number" name="price" min="1" required placeholder="Your budget" /></div><div class="field"><label>Condition preference</label><select name="condition"><option>Any</option><option>Like new</option><option>Good</option><option>Fair</option></select></div></div>`
+      : `<div class="form-row"><div class="field"><label>Price (KES)</label><input type="number" name="price" min="1" required placeholder="Vehicle price" /></div><div class="field"><label>Condition</label><select name="condition"><option>Good</option><option>Like new</option><option>Fair</option></select></div></div><div class="field"><label>Vehicle type</label><select name="category"><option>Car</option><option>Motorbike</option><option>Van</option><option>Boda boda</option></select></div>`;
+    const photoRequired = cat !== "wanted";
     return `<div class="greeting"><div><h1>Post on BIZO</h1><div class="sub">One entry point · a form that fits your category</div></div></div>
-      ${pills([["Item for sale", "mali"], ["Room or rental", "homes"], ["Service", "services"]], "postCat")}
+      ${pills([["Item for sale", "mali"], ["Room or rental", "homes"], ["Service", "services"], ["Wanted", "wanted"], ["Vehicle", "vehicles"]], "postCat")}
       <form class="form-card" id="postForm" enctype="multipart/form-data">
-        <input type="hidden" name="type" value="${state.postCategory}" />
-        <div class="field"><label>Photo (required, ≤5 MB)</label><div class="upload-row">
-          <label class="upload-box">${ICONS.plus}<span id="uploadLabel">Choose photo</span><input type="file" id="postPhoto" name="photo" accept="image/*" required /></label>
+        <input type="hidden" name="type" value="${esc(cat)}" />
+        <div class="field"><label>Photo ${photoRequired ? "(required, ≤5 MB)" : "(optional, ≤5 MB)"}</label><div class="upload-row">
+          <label class="upload-box">${ICONS.plus}<span id="uploadLabel">Choose photo</span><input type="file" id="postPhoto" name="photo" accept="image/*" ${photoRequired ? "required" : ""} /></label>
           <div class="upload-box" style="opacity:.5">No substitution</div><div class="upload-box" style="opacity:.35">Real photos only</div>
         </div></div>
-        <div class="field"><label>Title</label><input type="text" name="title" required placeholder="What are you posting?" /></div>
+        <div class="field"><label>${cat === "wanted" ? "What are you looking for?" : cat === "vehicles" ? "Make and model" : "Title"}</label><input type="text" name="title" required placeholder="${cat === "wanted" ? "e.g. 2-door fridge near Kilimani" : cat === "vehicles" ? "e.g. Toyota Corolla 2016" : "What are you posting?"}" /></div>
         ${dynamic}
         <div class="field"><label>Estate</label><select name="estate">${ESTATES.map(e => `<option ${e === state.estate ? "selected" : ""}>${e}</option>`).join("")}</select></div>
         <div class="field"><label>Description</label><textarea name="description" rows="3" required placeholder="Give neighbours the details they need."></textarea></div>
@@ -435,6 +448,7 @@
     const me = await api("/api/auth/me").catch(() => ({ user: null }));
     if (epoch !== authEpoch) return;
     state.user = me.user || null;
+    if (me.csrfToken) state.csrfToken = me.csrfToken;
     state.saved = new Set(state.user ? (await api("/api/saved").catch(() => ({ ids: [] }))).ids : []);
     if (epoch !== authEpoch) return;
     await Promise.all([loadConversations(), loadBuilding()]);
@@ -523,6 +537,7 @@
       try { await api("/api/saved", { method: "POST", body: JSON.stringify({ listingId: id, remove }) }); }
       catch (err) { state.saved[remove ? "add" : "delete"](id); render(); toast("Could not update saved listing"); }
     }
+    else if (a === "browse-type") { state.filters.type = t.dataset.type; state.filters.q = ""; return go("filters"); }
     else if (a === "chip") {
       if (t.dataset.value === "filters") return go("filters");
       const k = t.dataset.key;

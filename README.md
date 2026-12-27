@@ -6,7 +6,8 @@ Nairobi estate marketplace preview built on Cloudflare Pages advanced mode (`_wo
 
 ## Architecture
 - `index.html`, `styles.css`, `app.js` — five-destination marketplace UI (Discover | Homes | Mali | Services | Inbox) plus Post, Listing detail, Search & filters, My Building, Account, and Ask BIZO chat.
-- `_worker.js` — static asset serving (`env.ASSETS`) + `/api/*` routes; PBKDF2 password hashing, `bizo_sid` HttpOnly session cookie in D1, photo uploads to R2, server-enforced My Building membership, grounded LLM assistant.
+- `_worker.js` — static asset serving (`env.ASSETS`) + `/api/*` routes; PBKDF2 password hashing, `bizo_sid` HttpOnly session cookie in D1, double-submit CSRF token (`bizo_csrf` cookie + `X-CSRF-Token` header required on every mutating request), photo uploads to R2, server-enforced My Building membership with staff scope/validity/revocation, grounded LLM assistant.
+- `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` — installable PWA shell.
 - `schema.sql` — 14 D1 tables (`users`, `sessions`, `listings`, `listing_photos`, `listing_comments`, `saved_listings`, `conversations`, `messages`, `buildings`, `building_members`, `building_join_requests`, `building_notices`, `building_repairs`, `assistant_faq`).
 - `wrangler.toml` — D1 (`DB`), R2 (`PHOTOS`), Workers AI (`AI`) bindings.
 
