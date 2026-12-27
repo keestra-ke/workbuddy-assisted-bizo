@@ -120,7 +120,7 @@
   }
   function footerHtml() {
     return `<footer class="bizo-footer">
-      <div class="f-intro"><h3>Find what you need around your estate in Nairobi.</h3>
+      <div class="f-intro"><div class="f-brand"><img src="assets/bizo-mark.png" alt="" /><b>BIZO</b><span>Your neighbourhood, connected.</span></div><h3>Find what you need around your estate in Nairobi.</h3>
         <p>BIZO connects neighbours to buy and sell items, find rooms, book local services and message posters directly. Free to list.</p></div>
       <div class="f-cols">
         <div class="f-col"><b>Discover</b><button type="button" data-page="discover">Browse listings</button><button type="button" data-page="mali">Mali</button><button type="button" data-page="homes">Homes</button></div>

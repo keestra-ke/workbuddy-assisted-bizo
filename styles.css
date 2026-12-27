@@ -746,3 +746,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .field-error { font-size: 12px; color: var(--red); font-weight: 700; margin-top: 6px; }
 .onboarding { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px; margin-bottom: 14px; }
 .onboarding ol { margin: 8px 0 0; padding-left: 20px; font-size: 12px; line-height: 1.7; }
+
+/* BIZO — The Connector logo lockup */
+.brand-mark { width: 38px; height: 33px; object-fit: contain; }
+.stage[data-theme="dark"] .brand-mark { background: var(--surface); border-radius: 8px; padding: 3px; }
+.brand-word { font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -.05em; color: var(--ink); }
+.brand-tagline {
+  font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.25;
+  border-left: 1px solid var(--line); padding-left: 10px; margin-left: 2px; max-width: 130px;
+}
+.stage[data-viewport="mobile390"] .brand-tagline,
+.stage[data-viewport="mobile360"] .brand-tagline { display: none; }
+.stage[data-viewport="mobile390"] .brand-mark,
+.stage[data-viewport="mobile360"] .brand-mark { width: 30px; height: 30px; }
+.stage[data-viewport="mobile390"] .brand-word,
+.stage[data-viewport="mobile360"] .brand-word { font-size: 20px; }
+.f-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.f-brand img { width: 32px; height: 32px; }
+.f-brand b { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -.04em; }
+.f-brand span { font-size: 11px; opacity: .85; margin-left: 4px; }
