@@ -494,17 +494,21 @@
   }
   function updateDiscoverParallax() {
     const mainEl = document.getElementById("main");
-    const bg = mainEl && mainEl.querySelector(".discover-bg img");
+    const layer = mainEl && mainEl.querySelector(".discover-bg");
+    const bg = layer && layer.querySelector("img");
     const footer = mainEl && mainEl.querySelector(".bizo-footer");
-    if (!bg || !footer) return;
+    if (!bg || !footer || !layer) return;
     const vh = mainEl.clientHeight || 600;
-    mainEl.style.setProperty("--main-h", vh + "px");
+    /* The photo layer ends exactly at the footer's top edge — no blank gap. */
+    const photoH = footer.offsetTop || (footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top + mainEl.scrollTop);
+    layer.style.setProperty("--photo-h", Math.max(vh, photoH) + "px");
     const footerTop = footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top;
-    /* Photo stays still while cards scroll; it drifts upward as the footer rises in. */
-    const progress = Math.max(0, Math.min(1, (vh - footerTop) / (vh * 0.85)));
-    bg.style.transform = "translateY(" + (-progress * 34).toFixed(2) + "%) scale(1.08)";
+    /* As the footer rises, the photo drifts upward slowly inside its clipped layer. */
+    const progress = Math.max(0, Math.min(1, (vh - footerTop) / (vh * 0.9)));
+    bg.style.transform = "translateY(" + (-progress * 16).toFixed(2) + "%) scale(1.04)";
   }
   document.getElementById("main").addEventListener("scroll", updateDiscoverParallax, { passive: true });
+  window.addEventListener("resize", updateDiscoverParallax);
   function toast(msg) {
     document.querySelectorAll(".toast").forEach(t => t.remove());
     const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
