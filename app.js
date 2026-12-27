@@ -176,6 +176,7 @@
     const cat = state.chips.discoverCat || "All";
     const grid = cat === "All" ? shopItems : shopItems.filter(l => l.cat === cat);
     return `
+      <div class="discover-bg" aria-hidden="true"><img src="${asset("nairobi_market.jpg")}" alt="" /></div>
       <div class="greeting">
         <div><h1>${state.signedIn ? "Karibu" : "Karibu, Nairobi"}</h1><div class="sub">${ICONS.pin} ${esc(state.estate)} · ${inEstate.length} listings in this preview</div></div>
       </div>
@@ -489,7 +490,21 @@
     btn.setAttribute("aria-pressed", String(state.residentPreview));
     btn.textContent = "Resident view: " + (state.residentPreview ? "ON" : "OFF");
     document.getElementById("estateBtn").setAttribute("aria-expanded", String(!document.getElementById("estateMenu").hidden));
+    updateDiscoverParallax();
   }
+  function updateDiscoverParallax() {
+    const mainEl = document.getElementById("main");
+    const bg = mainEl && mainEl.querySelector(".discover-bg img");
+    const footer = mainEl && mainEl.querySelector(".bizo-footer");
+    if (!bg || !footer) return;
+    const vh = mainEl.clientHeight || 600;
+    mainEl.style.setProperty("--main-h", vh + "px");
+    const footerTop = footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top;
+    /* Photo stays still while cards scroll; it drifts upward as the footer rises in. */
+    const progress = Math.max(0, Math.min(1, (vh - footerTop) / (vh * 0.85)));
+    bg.style.transform = "translateY(" + (-progress * 34).toFixed(2) + "%) scale(1.08)";
+  }
+  document.getElementById("main").addEventListener("scroll", updateDiscoverParallax, { passive: true });
   function toast(msg) {
     document.querySelectorAll(".toast").forEach(t => t.remove());
     const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
