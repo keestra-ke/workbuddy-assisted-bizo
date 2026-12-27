@@ -36,8 +36,6 @@
   --lagos-amber: #FFB627;
   --radius-card: 12px;
   --radius-sheet: 16px;
-  --main-h: 100vh;
-  --photo-h: 100%;
   --radius-pill: 999px;
   --font: "Manrope", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -616,22 +614,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .tag-red { background: var(--danger-bg, #F8E8E5); color: var(--red); }
 .tag-green { background: var(--services-bg); color: var(--emerald); }
 
-/* Discover — sticky market photograph behind translucent front layers.
-   It stays still while cards scroll, then drifts upward as the green footer rises. */
-.page-discover { position: relative; --muted: var(--ink-2); }
-.discover-bg { position: absolute; top: 0; left: 0; right: 0; height: var(--photo-h, 100%); z-index: 0; pointer-events: none; overflow: hidden; }
-.discover-bg img {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center 50%; display: block;
+/* Discover — original fixed market photograph behind translucent front layers.
+   Cards scroll normally over it; only the full-bleed green footer overrides it at the end. */
+.page-discover {
+  --muted: var(--ink-2);
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--paper) 58%, transparent), color-mix(in oklab, var(--lagos-green-deep) 42%, transparent)),
+    url("assets/nairobi_market.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
-.discover-bg::after {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--paper) 58%, transparent), color-mix(in oklab, var(--lagos-green-deep) 42%, transparent));
+.stage[data-theme="dark"] .page-discover {
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--app-bg) 52%, transparent), color-mix(in oklab, var(--lagos-green-deep) 68%, transparent)),
+    url("assets/nairobi_market.jpg");
 }
-.stage[data-theme="dark"] .discover-bg::after {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--app-bg) 52%, transparent), color-mix(in oklab, var(--lagos-green-deep) 68%, transparent));
-}
-.page-discover > :not(.discover-bg) { position: relative; z-index: 1; }
 .page-discover > .bizo-footer { z-index: 3; background: var(--accent); margin-top: 0; }
 .page-discover .photo-card,
 .page-discover .nearby-card,

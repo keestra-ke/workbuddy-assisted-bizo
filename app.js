@@ -176,7 +176,6 @@
     const cat = state.chips.discoverCat || "All";
     const grid = cat === "All" ? shopItems : shopItems.filter(l => l.cat === cat);
     return `
-      <div class="discover-bg" aria-hidden="true"><img src="${asset("nairobi_market.jpg")}" alt="" /></div>
       <div class="greeting">
         <div><h1>${state.signedIn ? "Karibu" : "Karibu, Nairobi"}</h1><div class="sub">${ICONS.pin} ${esc(state.estate)} · ${inEstate.length} listings in this preview</div></div>
       </div>
@@ -490,26 +489,7 @@
     btn.setAttribute("aria-pressed", String(state.residentPreview));
     btn.textContent = "Resident view: " + (state.residentPreview ? "ON" : "OFF");
     document.getElementById("estateBtn").setAttribute("aria-expanded", String(!document.getElementById("estateMenu").hidden));
-    updateDiscoverParallax();
   }
-  function updateDiscoverParallax() {
-    const mainEl = document.getElementById("main");
-    const layer = mainEl && mainEl.querySelector(".discover-bg");
-    const bg = layer && layer.querySelector("img");
-    const footer = mainEl && mainEl.querySelector(".bizo-footer");
-    if (!bg || !footer || !layer) return;
-    const vh = mainEl.clientHeight || 600;
-    /* The photo layer ends exactly at the footer's top edge — no blank gap. */
-    const photoH = footer.offsetTop || (footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top + mainEl.scrollTop);
-    layer.style.setProperty("--photo-h", Math.max(vh, photoH) + "px");
-    const footerTop = footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top;
-    /* Photo stays completely normal and still while cards scroll; only at the end,
-       as the footer rises, the crop pans upward smoothly (no zoom, no scale). */
-    const progress = Math.max(0, Math.min(1, (vh - footerTop) / (vh * 0.85)));
-    bg.style.objectPosition = "center " + (50 - progress * 22).toFixed(1) + "%";
-  }
-  document.getElementById("main").addEventListener("scroll", updateDiscoverParallax, { passive: true });
-  window.addEventListener("resize", updateDiscoverParallax);
   function toast(msg) {
     document.querySelectorAll(".toast").forEach(t => t.remove());
     const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
