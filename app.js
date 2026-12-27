@@ -35,15 +35,12 @@
     userName: "",
     residentPreview: false,
     activeThread: "t1",
+    history: [],
+    sheetTrigger: null,
+    activeMember: false,
     threads: [
-      { id: "t1", listingId: "m1", seller: "Wanjiru M.", title: 'Samsung 55" Crystal UHD TV', unread: 1, msgs: [
-        { from: "me", text: "Hi Wanjiru, is the TV still available? Can I view it this weekend?", time: "10:14" },
-        { from: "them", text: "Yes it is. Saturday afternoon works well, I'm near Argwings Kodhek.", time: "10:22" }
-      ] },
-      { id: "t2", listingId: "s1", seller: "Joseph Mwangi", title: "Fundi — plumbing & leak repairs", unread: 0, msgs: [
-        { from: "me", text: "Hello Joseph, I have a slow leak under the kitchen sink.", time: "Yesterday" },
-        { from: "them", text: "Noted. I can come tomorrow around 10am, please share the building name.", time: "Yesterday" }
-      ] }
+      { id: "t1", listingId: "m1", seller: "Wanjiru M.", title: 'Samsung 55" Crystal UHD TV', unread: 0, msgs: [] },
+      { id: "t2", listingId: "s1", seller: "Joseph Mwangi", title: "Fundi — plumbing & leak repairs", unread: 0, msgs: [] }
     ]
   };
 
@@ -82,7 +79,12 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function money(n) { return "KES " + Number(n).toLocaleString("en-KE"); }
   function dist(km) { return km == null ? "Distance not stated" : (km < 1 ? Math.round(km * 1000) + "m" : km.toFixed(1) + " km"); }
-  function getListing(id) { return LISTINGS.find(l => l.id === id) || LISTINGS[0]; }
+  function getListing(id) {
+    const found = LISTINGS.find(l => l.id === id);
+    if (!found) console.warn("BIZO: listing not found", id);
+    return found || LISTINGS[0];
+  }
+  function scopedListings() { return LISTINGS.filter(l => l.estate === state.estate); }
   function avatar(item) {
     return item.img ? `<img class="avatar" src="${item.img}" alt="" loading="lazy" />`
       : `<span class="avatar-initial">${esc(item.seller.charAt(0))}</span>`;
@@ -107,7 +109,7 @@
       <button type="submit" class="filter-btn" data-goto="${filterPage || "filters"}" aria-label="Filters">${ICONS.sliders}</button>
     </form>`;
   }
-  function pills(items, activeKey, key) {
+  function pills(items, key) {
     return `<div class="pills">${items.map(([label, val]) =>
       `<button type="button" class="pill ${state.chips[key] === val ? "is-active" : ""}" data-action="chip" data-key="${key}" data-value="${esc(val)}">${esc(label)}</button>`
     ).join("")}</div>`;
@@ -150,14 +152,15 @@
     </div>`;
   }
 
-  function catCountGrid() {
+  function catCountGrid(items) {
+    const src = items || scopedListings();
     const cats = [
       ["Mali", "Items for sale", "mali", "mali"],
       ["Homes", "Rooms & rentals", "homes", "homes"],
       ["Services", "Local providers", "services", "services"]
     ];
     return `<div class="cat-count-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">${cats.map(([name, sub, page, type]) => {
-      const n = LISTINGS.filter(l => l.type === type).length;
+      const n = src.filter(l => l.type === type).length;
       return `<button type="button" class="cat-count-tile" data-page="${page}"><b>${name}</b><span>${sub} · ${n} in this preview</span></button>`;
     }).join("")}</div>`;
   }
@@ -170,18 +173,20 @@
   }
 
   function renderDiscover() {
-    const inEstate = LISTINGS.filter(l => l.estate === state.estate);
-    const nearby = inEstate.filter(l => l.distance <= 2.5).slice(0, 5);
-    const shopItems = inEstate.filter(l => l.type === "mali");
+    const inEstate = scopedListings();
+    const chip = state.chips.discoverChip || "";
+    const activeSet = inEstate.filter(l => (chip !== "near" || l.distance <= 2.5) && (chip !== "20k" || l.price <= 20000));
+    const nearby = activeSet.filter(l => l.distance <= 2.5).slice(0, 5);
+    const shopItems = activeSet.filter(l => l.type === "mali");
     const cat = state.chips.discoverCat || "All";
     const grid = cat === "All" ? shopItems : shopItems.filter(l => l.cat === cat);
     return `
       <div class="greeting">
-        <div><h1>${state.signedIn ? "Karibu" : "Karibu, Nairobi"}</h1><div class="sub">${ICONS.pin} ${esc(state.estate)} · ${inEstate.length} listings in this preview</div></div>
+        <div><h1>${state.signedIn ? "Karibu" : "Karibu, Nairobi"}</h1><div class="sub">${ICONS.pin} ${esc(state.estate)} · ${activeSet.length} listings in this preview</div></div>
       </div>
       ${searchPill("Search rooms, items, fundis...", "filters")}
-      ${pills([["Nearby now", "near"], ["Under KES 20k", "20k"], ["All filters", "filters"]], "", "")}
-      ${catCountGrid()}
+      ${pills([["Nearby now", "near"], ["Under KES 20k", "20k"], ["All filters", "filters"]], "discoverChip")}
+      ${catCountGrid(activeSet)}
 
       <div class="section-head"><h2>Items you'll love</h2><button type="button" class="text-link" data-page="mali">See all</button></div>
       ${previewLabel(nearby.length)}
@@ -194,7 +199,7 @@
       </article>`).join("")}</div>
 
       <div class="section-head"><h2>Shop Mali</h2><button type="button" class="text-link" data-page="mali">Open Mali</button></div>
-      ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], state.chips.discoverCat, "discoverCat")}
+      ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], "discoverCat")}
       ${previewLabel(grid.length)}
       <div class="photo-grid">${grid.map(photoCard).join("")}</div>
 
@@ -216,7 +221,8 @@
 
   function renderMali() {
     const cat = state.chips.maliCat || "All";
-    let items = LISTINGS.filter(l => l.type === "mali");
+    const base = scopedListings().filter(l => l.type === "mali");
+    let items = base;
     if (cat !== "All") items = items.filter(l => l.cat === cat);
     for (const [k, v] of Object.entries(state.chips)) {
       if (k === "maliPrice" && v) items = items.filter(l => l.price <= Number(v));
@@ -225,13 +231,13 @@
     return `
       <div class="greeting"><div><h1>Mali</h1><div class="sub">${ICONS.pin} ${esc(state.estate)}, Nairobi · neighbour-to-neighbour</div></div></div>
       ${searchPill("Search items for sale...", "filters")}
-      ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], state.chips.maliCat, "maliCat")}
+      ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], "maliCat")}
       <div class="pills">
         <button type="button" class="pill ${state.chips.maliNear === "1" ? "is-active" : ""}" data-action="chip" data-key="maliNear" data-value="1">Nearby ≤1 km</button>
         <button type="button" class="pill ${state.chips.maliPrice === "20000" ? "is-active" : ""}" data-action="chip" data-key="maliPrice" data-value="20000">Under KES 20k</button>
         ${state.chips.maliNear || state.chips.maliPrice ? `<button type="button" class="pill" data-action="clear-chips">Clear filters</button>` : ""}
       </div>
-      ${catCountGrid()}
+      ${catCountGrid(base)}
       <div class="section-head"><h2>New around ${esc(state.estate)}</h2><button type="button" class="text-link" data-page="post">Post an item</button></div>
       ${previewLabel(items.length)}
       ${items.length ? `<div class="photo-grid">${items.map(photoCard).join("")}</div>`
@@ -242,13 +248,13 @@
 
   function renderHomes() {
     const cat = state.chips.homesCat || "All";
-    let items = LISTINGS.filter(l => l.type === "homes");
+    let items = scopedListings().filter(l => l.type === "homes");
     if (cat !== "All") items = items.filter(l => l.cat === cat);
     const hero = items[0];
     return `
       <div class="greeting"><div><h1>Homes</h1><div class="sub">${ICONS.pin} Rooms, studios & apartments around ${esc(state.estate)}</div></div></div>
       ${searchPill("Search by estate, rent or room type...", "filters")}
-      ${pills([["All", "All"], ["Rooms", "Rooms"], ["Studios", "Studios"], ["Apartments", "Apartments"], ["Filters", "filters"]], state.chips.homesCat, "homesCat")}
+      ${pills([["All", "All"], ["Rooms", "Rooms"], ["Studios", "Studios"], ["Apartments", "Apartments"], ["Filters", "filters"]], "homesCat")}
       ${hero ? `<article class="hero-property">
         <div class="hero-img"><img src="${hero.img}" alt="${esc(hero.title)}" /><span class="hero-overlay-price">${money(hero.price)} /mo</span></div>
         <div class="hero-body">
@@ -265,17 +271,19 @@
   }
 
   function renderServices() {
-    const providers = LISTINGS.filter(l => l.type === "services");
+    const base = scopedListings().filter(l => l.type === "services");
+    const trade = state.chips.servicesTrade || "";
+    const providers = trade ? base.filter(l => l.category === trade || l.title.toLowerCase().includes(trade.toLowerCase())) : base;
     return `
       <div class="greeting"><div><h1>Services</h1><div class="sub">${ICONS.pin} Local trades around ${esc(state.estate)}</div></div></div>
       ${searchPill("Search for a service...", "filters")}
-      ${pills([["All", "All"], ["Service", "Service"], ["Booking", "Booking"]], "", "servTab")}
       <div class="tile-grid">${SERVICE_TILES.map(([name, icon]) =>
-        `<button type="button" class="tile" data-action="toast" data-msg="${esc(name)} providers around ${esc(state.estate)}"><span class="tile-icon">${icon}</span><b>${esc(name)}</b></button>`
+        `<button type="button" class="tile ${trade === name ? "is-active" : ""}" data-action="service-trade" data-trade="${esc(name)}"><span class="tile-icon">${icon}</span><b>${esc(name)}</b></button>`
       ).join("")}</div>
-      <div class="section-head"><h2>Providers near you</h2></div>
+      <div class="section-head"><h2>Providers near you</h2>${trade ? `<button type="button" class="text-link" data-action="clear-chips">Clear trade</button>` : ""}</div>
       ${previewLabel(providers.length)}
-      ${providers.map(listRow).join("")}
+      ${providers.length ? providers.map(listRow).join("")
+        : `<div class="empty"><h3>No providers listed for ${esc(trade)} yet</h3><p>Try another trade or clear the filter.</p><button type="button" class="pill" data-action="clear-chips">Show all providers</button></div>`}
     `;
   }
 
@@ -290,10 +298,11 @@
       ${searchPill("Search by person or listing...", "inbox")}
       <div class="chat-list">${state.threads.filter(t => state.chips.inboxTab !== "unread" || t.unread > 0).map(t => {
         const last = t.msgs[t.msgs.length - 1];
+        const previewText = last ? last.text : "Start the conversation";
         return `<button type="button" class="chat-item ${state.activeThread === t.id && state.page === "thread" ? "is-active" : ""}" data-action="thread" data-id="${t.id}">
           <span class="avatar-initial">${esc(t.seller.charAt(0))}</span>
-          <div class="body"><div class="top"><b>${esc(t.seller)}</b><small>${esc(last.time)}</small></div>
-          <div class="sub">${esc(t.title)}</div><div class="msg">${esc(last.text)}</div></div>
+          <div class="body"><div class="top"><b>${esc(t.seller)}</b><small>${esc(last ? last.time : "No messages")}</small></div>
+          <div class="sub">${esc(t.title)}</div><div class="msg">${esc(previewText)}</div></div>
           ${t.unread ? `<span class="unread">${t.unread}</span>` : ""}
         </button>`;
       }).join("") || '<div class="empty"><p>No unread conversations.</p></div>'}</div>
@@ -305,11 +314,12 @@
     const item = getListing(t.listingId);
     return `
       <div style="display:flex;align-items:center;gap:10px;margin:8px 0 12px;">
-        <button type="button" class="round-action" data-page="inbox" aria-label="Back">${ICONS.back}</button>
+        <button type="button" class="round-action" data-action="back" aria-label="Back">${ICONS.back}</button>
         <div style="flex:1;"><div style="font-size:15px;font-weight:800;">${esc(t.seller)}</div><div style="font-size:11px;color:var(--muted);">${esc(t.title)}</div></div>
         <button type="button" class="round-action" data-action="open" data-id="${item.id}" aria-label="View listing">${ICONS.home}</button>
       </div>
-      <div class="messages">${t.msgs.map(m => `<div class="bubble ${m.from}">${esc(m.text)}<time>${esc(m.time)}</time></div>`).join("")}</div>
+      <div class="messages">${t.msgs.length ? t.msgs.map(m => `<div class="bubble ${m.from}">${esc(m.text)}<time>${esc(m.time)}</time></div>`).join("")
+        : `<div class="empty"><h3>No messages yet</h3><p>Say hello to ${esc(t.seller)} about ${esc(t.title)}.</p></div>`}</div>
       <form class="composer" id="composerForm"><input type="text" name="message" placeholder="Message ${esc(t.seller.split(" ")[0])}..." autocomplete="off" required /><button type="submit" aria-label="Send">${ICONS.send}</button></form>
       <div class="safety">Keep conversations in BIZO Inbox. Meet around the estate in a public place and inspect the item before paying.</div>
     `;
@@ -347,7 +357,7 @@
       : `<div class="form-row"><div class="field"><label>Trade</label><select name="condition"><option>Plumbing</option><option>Electrical</option><option>Cleaning</option><option>Appliance repair</option></select></div><div class="field"><label>Typical charge (KES)</label><input type="number" name="price" min="1" required placeholder="Enter a charge" /></div></div>`;
     return `
       <div class="greeting"><div><h1>Post on BIZO</h1><div class="sub">One entry point · a form that fits your category</div></div></div>
-      ${pills([["Item for sale", "mali"], ["Room or rental", "homes"], ["Service", "services"]], state.postCategory, "postCat")}
+      ${pills([["Item for sale", "mali"], ["Room or rental", "homes"], ["Service", "services"]], "postCat")}
       <form class="form-card" id="postForm">
         <div class="field"><label>Photos (required)</label><div class="upload-row">
           <label class="upload-box" id="uploadBox">${ICONS.plus}<span id="uploadLabel">Add photo</span><input type="file" id="postPhoto" accept="image/*" required /></label>
@@ -473,9 +483,28 @@
       <div class="copy-row"><input type="text" readonly value="${esc(shareUrl(item))}" aria-label="Blueprint share link" /><button type="button" data-action="copy-link">Copy</button></div>
       <div class="verification-note" style="margin-top:10px;">Blueprint link only — this route is not live. In-app messaging stays the primary way to contact the poster.</div>
     `;
+    state.sheetTrigger = document.activeElement;
     document.getElementById("sheetBackdrop").hidden = false;
+    const first = document.getElementById("shareSheet").querySelector("button");
+    if (first) first.focus();
   }
-  function closeShare() { document.getElementById("sheetBackdrop").hidden = true; }
+  function closeShare() {
+    document.getElementById("sheetBackdrop").hidden = true;
+    if (state.sheetTrigger && state.sheetTrigger.focus) state.sheetTrigger.focus({ preventScroll: true });
+    state.sheetTrigger = null;
+  }
+  function copyShareLink() {
+    const input = document.querySelector(".copy-row input");
+    if (!input) return;
+    input.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(input.value)
+        .then(() => toast("Blueprint link copied — not a live route"))
+        .catch(() => toast("Select and copy the blueprint link"));
+    } else {
+      toast("Select and copy the blueprint link");
+    }
+  }
 
   function render() {
     const pages = {
@@ -484,8 +513,15 @@
       filters: renderFilters, mybuilding: renderMyBuilding, account: renderAccount
     };
     const mainEl = document.getElementById("main");
+    const active = document.activeElement;
+    const sig = active && active.dataset ? [active.dataset.action, active.dataset.id, active.dataset.key, active.dataset.value, active.dataset.page].join("|") : "";
     mainEl.classList.toggle("page-discover", state.page === "discover");
     mainEl.innerHTML = (pages[state.page] || renderDiscover)() + footerHtml();
+    if (sig && sig !== "||||") {
+      const match = Array.from(mainEl.querySelectorAll("[data-action]")).find(el =>
+        [el.dataset.action, el.dataset.id, el.dataset.key, el.dataset.value, el.dataset.page].join("|") === sig);
+      if (match) match.focus({ preventScroll: true });
+    }
     document.getElementById("estateLabel").textContent = state.estate;
     document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("is-active", el.dataset.page === state.page));
     const count = String(state.threads.length);
@@ -501,10 +537,22 @@
     const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
     document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
   }
-  function go(page) {
+  function go(page, replace) {
+    if (!replace && page !== state.page) { state.history.push(state.page); if (state.history.length > 20) state.history.shift(); }
     state.page = page; state.chips = {}; render();
     const main = document.getElementById("main"); if (main) main.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function goBack() {
+    const prev = state.history.pop() || "discover";
+    state.page = prev; state.chips = {}; render();
+    const main = document.getElementById("main"); if (main) main.scrollTop = 0;
+  }
+  function openThread(id) {
+    const th = state.threads.find(x => x.id === id);
+    if (th) th.unread = 0;
+    state.activeThread = id;
+    go("thread");
   }
 
   document.addEventListener("click", e => {
@@ -548,6 +596,11 @@
     const a = t.dataset.action;
     if (a === "open") { state.selectedId = t.dataset.id; go("listing"); }
     else if (a === "save") { const id = t.dataset.id; state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id); render(); }
+    else if (a === "service-trade") {
+      const tr = t.dataset.trade;
+      state.chips.servicesTrade === tr ? delete state.chips.servicesTrade : state.chips.servicesTrade = tr;
+      render();
+    }
     else if (a === "chip") {
       if (t.dataset.value === "filters") { go("filters"); return; }
       const k = t.dataset.key;
@@ -561,27 +614,33 @@
       if (!state.signedIn) { toast("Sign in to message the poster"); go("account"); return; }
       const item = getListing(t.dataset.id);
       let th = state.threads.find(x => x.listingId === item.id);
-      if (!th) { th = { id: "t" + Date.now(), listingId: item.id, seller: item.seller, title: item.title, unread: 0, msgs: [{ from: "me", text: "Hi, is this still available?", time: "Now" }] }; state.threads.unshift(th); }
-      state.activeThread = th.id; go("thread");
+      if (!th) { th = { id: "t" + Date.now(), listingId: item.id, seller: item.seller, title: item.title, unread: 0, msgs: [] }; state.threads.unshift(th); }
+      openThread(th.id);
     }
-    else if (a === "thread") { state.activeThread = t.dataset.id; const th = state.threads.find(x => x.id === state.activeThread); if (th) th.unread = 0; go("thread"); }
-    else if (a === "back") { go("discover"); }
+    else if (a === "thread") { openThread(t.dataset.id); }
+    else if (a === "back") { goBack(); }
     else if (a === "signout") { state.signedIn = false; state.userName = ""; render(); toast("Signed out"); }
     else if (a === "share") { openShare(t.dataset.id); }
+    else if (a === "share-channel" && t.dataset.channel === "Copy link") { copyShareLink(); }
     else if (a === "share-channel" || a === "native-share") {
       const input = document.querySelector(".copy-row input");
       if (navigator.share && a === "native-share") { navigator.share({ title: "BIZO listing", url: input ? input.value : "" }).catch(() => {}); }
       else toast("Blueprint share only — link is not live");
     }
-    else if (a === "copy-link") {
-      const input = document.querySelector(".copy-row input");
-      if (input) { input.select(); try { navigator.clipboard.writeText(input.value); } catch (err) {} }
-      toast("Blueprint link copied — not a live route");
-    }
+    else if (a === "copy-link") { copyShareLink(); }
     else if (a === "toast") { toast(t.dataset.msg); }
   });
 
   document.addEventListener("keydown", e => {
+    const backdrop = document.getElementById("sheetBackdrop");
+    if (!backdrop.hidden && e.key === "Tab") {
+      const items = Array.from(document.getElementById("shareSheet").querySelectorAll("button, input"));
+      if (items.length) {
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     if (e.key === "Escape") {
       closeShare();
       document.getElementById("estateMenu").hidden = true;

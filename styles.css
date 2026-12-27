@@ -180,13 +180,13 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .search-pill svg { width: 18px; height: 18px; color: var(--muted); flex: 0 0 auto; }
 .search-pill input { flex: 1; border: 0; outline: none; background: transparent; font-size: 14px; padding: 10px 0; min-width: 0; }
-.search-pill .filter-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--pill-active-bg); color: var(--pill-active-text); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.search-pill .filter-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--pill-active-bg); color: var(--pill-active-text); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .search-pill .filter-btn svg { width: 16px; height: 16px; color: inherit; }
 
 .pills { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; margin: 12px 0 16px; scrollbar-width: none; }
 .pills::-webkit-scrollbar { display: none; }
 .pill {
-  flex: 0 0 auto; padding: 9px 15px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700;
+  flex: 0 0 auto; min-height: 44px; padding: 9px 15px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700;
   background: var(--surface); border: 1px solid var(--line); color: var(--ink-2);
 }
 .pill.is-active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
@@ -229,7 +229,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .badge-tl { position: absolute; top: 9px; left: 9px; background: rgba(21,23,21,.82); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; }
 .badge-cond { position: absolute; bottom: 9px; left: 9px; background: rgba(255,255,255,.92); color: #151715; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; }
 .pcard-body { padding: 11px 12px 13px; }
-.pcard-title { font-size: 15px; font-weight: 800; line-height: 1.35; text-align: left; padding: 0; display: block; width: 100%; }
+.pcard-title { font-size: 15px; font-weight: 800; line-height: 1.35; text-align: left; min-height: 44px; padding: 8px 0; display: inline-flex; align-items: center; width: 100%; }
+.text-link { font-size: 12px; font-weight: 700; color: var(--emerald); min-height: 44px; padding: 0 8px; display: inline-flex; align-items: center; }
 .pcard-price { font-size: 20px; font-weight: 800; letter-spacing: -.04em; margin-top: 5px; }
 .pcard-price small { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
 .pcard-meta { font-size: 12px; color: var(--muted); margin-top: 5px; display: flex; align-items: center; gap: 5px; }
@@ -298,7 +299,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* Detail screen */
 .detail-hero { border: 1px solid var(--line); position: relative; border-radius: var(--radius-card); overflow: hidden; height: 290px; margin-bottom: 14px; }
 .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.detail-back { position: absolute; top: 14px; left: 14px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.94); color: #151715; display: inline-flex; align-items: center; justify-content: center; }
+.detail-back { position: absolute; top: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.94); color: #151715; display: inline-flex; align-items: center; justify-content: center; }
 .detail-heart { position: absolute; top: 14px; right: 14px; }
 .detail-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .detail-title-row h1 { font-size: 22px; font-weight: 800; letter-spacing: -.04em; line-height: 1.2; margin: 0; }
@@ -445,7 +446,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .bottom-nav {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
     position: sticky; bottom: 10px; margin: 0 12px; padding: 7px 4px;
-    background: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow-nav); z-index: 40;
+    background: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow-nav); padding-bottom: calc(7px + env(safe-area-inset-bottom)); z-index: 40;
   }
   .app-main { --main-pad-bottom: 0px; padding-bottom: 0; }
   .bizo-footer { padding-bottom: 100px; }
@@ -471,13 +472,13 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .share-btn svg { width: 13px; height: 13px; }
 .share-btn:hover { border-color: var(--ink); color: var(--ink); }
-.share-btn.icon-only { width: 44px; height: 44px; padding: 0; }
+.share-btn.icon-only { width: 44px; height: 44px; flex: 0 0 44px; padding: 0; }
 .pcard-foot .share-btn { margin-left: auto; }
 .nearby-card .share-btn { position: absolute; right: 8px; bottom: 8px; background: rgba(255,255,255,.92); color: var(--ink); border: 1px solid var(--line); }
 .list-row .share-btn { flex: 0 0 auto; }
 .hero-actions .share-btn { margin-left: auto; }
 
-/* Share sheet — growth loop */
+/* Share sheet — Copy link + native device share */
 [hidden] { display: none !important; }
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 200; background: rgba(20, 24, 18, .45);
@@ -502,7 +503,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .quick-tile.lime { background: var(--share-lime-tile); }
 .quick-circle { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
 .quick-circle svg { width: 22px; height: 22px; }
-.quick-circle.wa { background: var(--share-green); }
 .quick-circle.link { background: var(--share-blue); }
 .quick-circle.more { background: var(--share-more); }
 .quick-tile b { font-size: 12px; font-weight: 700; color: var(--share-label); }
@@ -537,7 +537,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .bizo-footer .f-intro p { font-size: 12px; color: color-mix(in oklab, var(--ink) 82%, transparent); line-height: 1.6; margin: 0; }
 .f-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0; padding: 16px 0; border-top: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); border-bottom: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); }
 .f-col b { display: block; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
-.f-col button { display: block; font-size: 12px; color: color-mix(in oklab, var(--ink) 82%, transparent); padding: 3px 0; text-align: left; }
+.f-col button { display: block; min-height: 44px; min-width: 44px; font-size: 12px; color: color-mix(in oklab, var(--ink) 82%, transparent); padding: 3px 0; text-align: left; }
 .f-col button:hover { color: var(--lagos-green-deep); }
 .f-bottom { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: color-mix(in oklab, var(--ink) 70%, transparent); }
 .f-bottom span { display: inline-flex; align-items: center; gap: 4px; }
@@ -567,6 +567,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stage[data-theme="dark"] .f-col button,
 .stage[data-theme="dark"] .f-bottom { color: color-mix(in oklab, var(--accent-ink) 78%, transparent); }
 .stage[data-theme="dark"] .bubble.me { color: var(--cta-text); }
+.stage[data-theme="dark"] .hero-overlay-price { background: var(--lagos-green-deep); color: var(--ink); }
+.stage[data-theme="dark"] .tag-red { background: #3A2422; color: #F7B4AD; }
+.stage[data-theme="dark"] .cat-count-tile[data-page="mali"] b { color: #F0B394; }
+.tile.is-active { box-shadow: inset 0 0 0 2px var(--emerald); }
 
 .icon-btn {
   width: 44px; height: 44px; border-radius: 50%;
@@ -688,3 +692,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   width: fit-content;
 }
 .page-discover .section-head { align-items: center; }
+
+/* iOS Safari does not honour background-attachment: fixed reliably */
+@supports (-webkit-touch-callout: none) {
+  .page-discover { background-attachment: scroll; }
+}

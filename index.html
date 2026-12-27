@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- OQ-7: Gate 3 strips .review-bar, .review-toggle and residentPreviewToggle before deploy -->
   <div class="review-bar">
     <div class="review-left">
       <span class="review-tag">GATE 1 · VISUAL BLUEPRINT</span>
@@ -74,7 +75,7 @@
             <button type="button" class="dnav" data-page="homes">Homes</button>
             <button type="button" class="dnav" data-page="mali">Mali</button>
             <button type="button" class="dnav" data-page="services">Services</button>
-            <button type="button" class="dnav" data-page="inbox">Inbox <span class="dnav-badge" id="dnavBadge">2</span></button>
+            <button type="button" class="dnav" data-page="inbox">Inbox <span class="dnav-badge" id="dnavBadge"></span></button>
           </nav>
         </header>
 
@@ -95,7 +96,7 @@
           </button>
           <button type="button" class="bnav" data-page="inbox">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 6 8 6 8-6"/></svg><span>Inbox</span>
-            <em class="bnav-badge" id="bnavBadge">2</em>
+            <em class="bnav-badge" id="bnavBadge"></em>
           </button>
         </nav>
       </div>
