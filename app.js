@@ -50,7 +50,7 @@
   const ICONS = {
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
     sliders: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
-    heart: '<svg viewBox="0 0 24 24"><path d="M20.8 8.6c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z" stroke-linejoin="round"/></svg>',
     pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     chev: '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
@@ -193,15 +193,6 @@
         ${shareBtn(i, true)}
       </article>`).join("")}</div>
 
-      <div class="promo-market">
-        <img src="${asset("nairobi_market.jpg")}" alt="Nairobi neighbourhood market" />
-        <div class="promo-copy">
-          <h2>Your neighbourhood, all in one place.</h2>
-          <p>Find rooms, items and local services around your estate.</p>
-          <button type="button" class="pill-cta" data-page="post">Post something ${ICONS.arrow}</button>
-        </div>
-      </div>
-
       <div class="section-head"><h2>Shop Mali</h2><button type="button" class="text-link" data-page="mali">Open Mali</button></div>
       ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], state.chips.discoverCat, "discoverCat")}
       ${previewLabel(grid.length)}
@@ -210,6 +201,14 @@
       <div class="section-head"><h2>Homes & services near you</h2><button type="button" class="text-link" data-page="homes">Explore</button></div>
       ${[inEstate.find(l => l.type === "homes"), inEstate.find(l => l.type === "services")].filter(Boolean).map(listRow).join("")}
       ${trustStrip()}
+
+      <div class="promo-market">
+        <div class="promo-copy">
+          <h2>Your neighbourhood, all in one place.</h2>
+          <p>Find rooms, items and local services around your estate.</p>
+          <button type="button" class="pill-cta" data-page="post">Post something ${ICONS.arrow}</button>
+        </div>
+      </div>
     `;
   }
 
@@ -478,7 +477,9 @@
       inbox: renderInbox, thread: renderThread, listing: renderListing, post: renderPost,
       filters: renderFilters, mybuilding: renderMyBuilding, account: renderAccount
     };
-    document.getElementById("main").innerHTML = (pages[state.page] || renderDiscover)() + footerHtml();
+    const mainEl = document.getElementById("main");
+    mainEl.classList.toggle("page-discover", state.page === "discover");
+    mainEl.innerHTML = (pages[state.page] || renderDiscover)() + footerHtml();
     document.getElementById("estateLabel").textContent = state.estate;
     document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("is-active", el.dataset.page === state.page));
     const count = String(state.threads.length);

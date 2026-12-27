@@ -135,7 +135,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .app-header { position: relative; z-index: 30; background: var(--app-bg); }
 .header-top { display: flex; align-items: center; gap: 10px; padding: 14px 20px 10px; }
 .brand { display: inline-flex; align-items: center; gap: 7px; font-size: 21px; font-weight: 800; letter-spacing: -.06em; padding: 0; }
-.brand-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); }
+.brand-mark { width: 30px; height: 30px; display: block; flex: 0 0 auto; }
 .estate-pill {
   display: inline-flex; align-items: center; gap: 5px; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 7px 12px;
@@ -198,8 +198,9 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .section-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin: -6px 0 12px; display: flex; align-items: center; gap: 6px; }
 
 /* Horizontal nearby row */
-.nearby-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-.nearby-row::-webkit-scrollbar { display: none; }
+.nearby-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+.nearby-row::-webkit-scrollbar, .pills::-webkit-scrollbar, .cat-count-grid::-webkit-scrollbar { display: none; }
+.nearby-card { scroll-snap-align: start; }
 .nearby-card { border: 1px solid var(--line);
   flex: 0 0 170px; background: var(--surface); border-radius: var(--radius-card); overflow: hidden;
   box-shadow: var(--shadow); position: relative; text-align: left; padding: 0;
@@ -286,15 +287,13 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .banner .arrow { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .banner .arrow svg { width: 16px; height: 16px; }
 
-.promo-market { border: 1px solid var(--line);
-  border-radius: var(--radius-card); overflow: hidden; position: relative; min-height: 184px; margin-bottom: 16px;
-  display: flex; align-items: flex-end;
+.promo-market { border: 1px solid color-mix(in oklab, var(--surface) 55%, transparent);
+  border-radius: var(--radius-card); overflow: hidden; position: relative; min-height: 150px; margin-top: 18px;
+  display: flex; align-items: flex-end; background: color-mix(in oklab, var(--lagos-green-deep) 68%, transparent);
+  backdrop-filter: blur(8px);
 }
-.promo-market img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.promo-market::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.72)); }
-.promo-copy { position: relative; z-index: 2; padding: 18px; color: #fff; }
-.promo-copy .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.promo-copy h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin: 6px 0 8px; line-height: 1.2; max-width: 20ch; }
+.promo-copy { position: relative; z-index: 2; padding: 18px; color: #F4F6F3; }
+.promo-copy h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 8px; line-height: 1.2; max-width: 20ch; }
 .pill-cta { background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; padding: 9px 15px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 6px; }
 
 /* Detail screen */
@@ -453,8 +452,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (min-width: 900px) {
   .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tile-grid { grid-template-columns: repeat(6, 1fr); }
-  .nearby-row { display: grid; grid-template-columns: repeat(5, 1fr); }
-  .nearby-card { flex: initial; width: auto; }
+  .nearby-card { flex: 0 0 210px; }
   .hero-property { display: grid; grid-template-columns: 1.1fr 1fr; }
   .hero-property .hero-img { height: 280px; }
   .detail-hero { height: 360px; }
@@ -540,15 +538,15 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .trust-strip b { display: block; font-size: 13px; font-weight: 800; margin-top: 7px; }
 .trust-strip p { font-size: 11px; color: var(--muted); margin: 4px 0 0; line-height: 1.5; }
 
-.bizo-footer { background: var(--lagos-green-deep); color: #fff; border-radius: var(--radius-card); padding: 24px 26px 18px; margin-top: 28px; }
+.bizo-footer { background: var(--accent); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px 26px 18px; margin-top: 28px; }
 .bizo-footer .f-intro { max-width: 58ch; }
 .bizo-footer .f-intro h3 { font-family: var(--font); font-size: 17px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 6px; }
-.bizo-footer .f-intro p { font-size: 12px; color: rgba(255,255,255,.78); line-height: 1.6; margin: 0; }
-.f-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.18); border-bottom: 1px solid rgba(255,255,255,.18); }
+.bizo-footer .f-intro p { font-size: 12px; color: color-mix(in oklab, var(--ink) 82%, transparent); line-height: 1.6; margin: 0; }
+.f-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0; padding: 16px 0; border-top: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); border-bottom: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); }
 .f-col b { display: block; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
-.f-col button { display: block; font-size: 12px; color: rgba(255,255,255,.78); padding: 3px 0; text-align: left; }
-.f-col button:hover { color: var(--lagos-amber); }
-.f-bottom { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: rgba(255,255,255,.62); }
+.f-col button { display: block; font-size: 12px; color: color-mix(in oklab, var(--ink) 82%, transparent); padding: 3px 0; text-align: left; }
+.f-col button:hover { color: var(--emerald); }
+.f-bottom { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: color-mix(in oklab, var(--ink) 70%, transparent); }
 .f-bottom span { display: inline-flex; align-items: center; gap: 4px; }
 .stage[data-viewport="mobile390"] .lagos-band,
 .stage[data-viewport="mobile360"] .lagos-band { padding: 18px; }
@@ -571,10 +569,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stage[data-theme="dark"] .pcard-price { color: var(--ink); }
 .stage[data-theme="dark"] .lagos-band { color: var(--lagos-amber); }
 .stage[data-theme="dark"] .lagos-band p { color: var(--ink-2); }
-.stage[data-theme="dark"] .bizo-footer { color: var(--ink); }
+.stage[data-theme="dark"] .bizo-footer { color: var(--accent-ink); border-color: var(--line); }
 .stage[data-theme="dark"] .bizo-footer .f-intro p,
 .stage[data-theme="dark"] .f-col button,
-.stage[data-theme="dark"] .f-bottom { color: var(--muted); }
+.stage[data-theme="dark"] .f-bottom { color: color-mix(in oklab, var(--accent-ink) 78%, transparent); }
 .stage[data-theme="dark"] .bubble.me { color: var(--cta-text); }
 
 .icon-btn {
@@ -611,3 +609,58 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .hero-overlay-price { background: var(--homes); }
 .tag-red { background: var(--danger-bg, #F8E8E5); color: var(--red); }
 .tag-green { background: var(--services-bg); color: var(--emerald); }
+
+/* Discover — fixed market photograph behind translucent front layers.
+   The photo stays pinned across the whole feed and scrolls up only at the end. */
+.page-discover {
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--paper) 58%, transparent), color-mix(in oklab, var(--lagos-green-deep) 42%, transparent)),
+    url("assets/nairobi_market.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+.stage[data-theme="dark"] .page-discover {
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--app-bg) 52%, transparent), color-mix(in oklab, var(--lagos-green-deep) 68%, transparent)),
+    url("assets/nairobi_market.jpg");
+}
+.page-discover .photo-card,
+.page-discover .nearby-card,
+.page-discover .list-row,
+.page-discover .cat-count-tile,
+.page-discover .trust-strip .t-item,
+.page-discover .banner,
+.page-discover .card-surface,
+.page-discover .form-card,
+.page-discover .empty {
+  background: color-mix(in oklab, var(--surface) 74%, transparent);
+  backdrop-filter: blur(6px);
+}
+.page-discover .search-pill,
+.page-discover .pill,
+.page-discover .share-btn,
+.page-discover .heart,
+.page-discover .icon-btn {
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(4px);
+}
+.page-discover .pill.is-active,
+.page-discover .heart.is-saved,
+.page-discover .icon-btn.is-saved { background: var(--accent); color: var(--accent-ink); }
+.page-discover .greeting h1,
+.page-discover .section-head h2,
+.page-discover .pcard-title,
+.page-discover .pcard-price,
+.page-discover .nearby-card .price,
+.page-discover .list-row .price { color: var(--ink); }
+.page-discover .preview-label,
+.page-discover .section-sub { color: var(--ink-2); }
+
+/* Horizontal scroll on other strips at phone widths */
+.stage[data-viewport="mobile390"] .cat-count-grid,
+.stage[data-viewport="mobile360"] .cat-count-grid {
+  display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin-bottom: 14px;
+}
+.stage[data-viewport="mobile390"] .cat-count-grid .cat-count-tile,
+.stage[data-viewport="mobile360"] .cat-count-grid .cat-count-tile { flex: 0 0 150px; scroll-snap-align: start; }
