@@ -6,7 +6,7 @@
   const state = {
     page: "discover", estate: "Kilimani", user: null, items: [], counts: { mali: 0, homes: 0, services: 0 },
     item: null, comments: [], conversations: [], messages: [], threadId: null,
-    saved: new Set(), building: null, filters: { q: "", type: "", estate: "", maxPrice: "", maxDistance: "", category: "" },
+    saved: new Set(), building: null, buildings: [], buildingError: "", filters: { q: "", type: "", estate: "", maxPrice: "", maxDistance: "", category: "" },
     chips: {}, history: [], loading: false, error: "", postError: "", authMode: "login",
     assistant: { open: false, log: [], busy: false },
     authPromise: null,
@@ -306,10 +306,13 @@
       <div class="gate-card"><div class="gate-icon">${ICONS.lock}</div><h2>Sign in to continue</h2>
         <p>My Building is for active authorised building members. Server-side membership checks protect notices, repairs and discussions. Guests and non-members see no private previews.</p>
         <button type="button" class="cta-main" style="display:block;" data-page="account">Sign in</button></div>`;
+    if (state.buildingError) return `<div class="greeting"><div><h1>My Building</h1><div class="sub">Access check unavailable</div></div></div>
+      <div class="card-surface"><h3>Could not verify building access</h3><p>${esc(state.buildingError)}</p><button type="button" class="btn btn-primary" data-action="retry-building">Retry</button></div>`;
+    const localBuilding = state.buildings.find(x => x.estate === state.estate) || state.buildings[0];
     if (!b || b.access !== "active") return `<div class="greeting"><div><h1>My Building</h1><div class="sub">Access restricted to active members</div></div></div>
       <div class="gate-card"><div class="gate-icon">${ICONS.lock}</div><h2>${b && b.requestStatus ? "Request " + esc(b.requestStatus) : "No active membership"}</h2>
-        <p>${b && b.requestedBuilding ? "Your request for " + esc(b.requestedBuilding) + " is " + esc(b.requestStatus) + ". Pending or declined applicants see only their own request status, never private building content." : "Request to join your building; only your own request status will be shown until an admin approves it."}</p>
-        ${b && b.requestStatus === "pending" ? "" : `<button type="button" class="cta-main" style="display:block;" data-action="join-building">Request to join Kilimani Heights</button>`}</div>`;
+        <p>${b && b.requestedBuilding ? "Your request for " + esc(b.requestedBuilding) + " is " + esc(b.requestStatus) + ". Pending or declined applicants see only their own request status, never private building content." : localBuilding ? "Request to join your building; only your own request status will be shown until an admin approves it." : "No building is registered for your estate yet."}</p>
+        ${(b && b.requestStatus === "pending") || !localBuilding ? "" : `<button type="button" class="cta-main" style="display:block;" data-action="join-building" data-building="${esc(localBuilding.name)}">Request to join ${esc(localBuilding.name)}</button>`}</div>`;
     return `<div class="greeting"><div><h1>${esc(b.building)}</h1><div class="sub">${esc(b.role)} · ${esc(b.estate)} · server-authorised member</div></div></div>
       <div class="section-head"><h2>Notices</h2></div>
       ${b.notices.length ? b.notices.map(n => `<div class="notice-card"><div class="notice-top"><b>${esc(n.title)}</b><span class="${n.severity === "important" ? "tag-red" : "tag-green"}">${esc(n.severity)}</span></div><p>${esc(n.body)}</p></div>`).join("")
@@ -409,7 +412,10 @@
     } catch (e) { toast(e.message); }
   }
   async function loadBuilding() {
-    state.building = state.user ? await api("/api/building/me").catch(() => null) : null;
+    state.buildingError = "";
+    if (!state.user) { state.building = null; return; }
+    try { state.building = await api("/api/building/me"); }
+    catch (e) { state.building = null; state.buildingError = e.message; }
   }
   let authEpoch = 0;
   async function refreshUser() {
@@ -503,7 +509,7 @@
       const id = t.dataset.id, remove = state.saved.has(id);
       state.saved[remove ? "delete" : "add"](id); render();
       try { await api("/api/saved", { method: "POST", body: JSON.stringify({ listingId: id, remove }) }); }
-      catch (err) { toast("Could not update saved listing"); }
+      catch (err) { state.saved[remove ? "add" : "delete"](id); render(); toast("Could not update saved listing"); }
     }
     else if (a === "chip") {
       if (t.dataset.value === "filters") return go("filters");
@@ -524,6 +530,7 @@
       render(); if (state.page === "filters") loadListings();
     }
     else if (a === "retry") return loadListings();
+    else if (a === "retry-building") { await loadBuilding(); return render(); }
     else if (a === "message") {
       if (!state.user) { toast("Sign in to message the poster"); return go("account"); }
       try {
@@ -540,7 +547,7 @@
     }
     else if (a === "join-building") {
       if (!state.user) return go("account");
-      try { await api("/api/building/join-requests", { method: "POST", body: JSON.stringify({ buildingName: "Kilimani Heights" }) });
+      try { await api("/api/building/join-requests", { method: "POST", body: JSON.stringify({ buildingName: t.dataset.building || (state.buildings[0] && state.buildings[0].name) }) });
         toast("Join request submitted — pending approval"); await loadBuilding();
       } catch (err) { toast(err.message); }
     }
@@ -669,7 +676,7 @@
   /* ---------------- Boot ---------------- */
   (async function boot() {
     const params = new URLSearchParams(location.search);
-    await Promise.all([loadListings(), refreshUser()]);
+    await Promise.all([loadListings(), refreshUser(), api("/api/buildings").then(d => { state.buildings = d.items || []; }).catch(() => {})]);
     render();
     if (params.get("listing")) await openListing(params.get("listing"));
   })();

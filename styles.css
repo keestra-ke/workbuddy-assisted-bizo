@@ -765,3 +765,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .f-brand img { width: 32px; height: 32px; }
 .f-brand b { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -.04em; }
 .f-brand span { font-size: 11px; opacity: .85; margin-left: 4px; }
+
+/* Frontend design pass — one restrained load moment + brand-signature rule */
+:root { --logo-ray: #F28C28; }
+@keyframes bizo-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-discover .greeting {
+  border-bottom: 2px solid var(--line); padding-bottom: 12px; position: relative;
+  animation: bizo-enter 260ms var(--ease-out) both;
+}
+.page-discover .greeting::after {
+  content: ""; position: absolute; left: 0; bottom: -2px; width: 44px; height: 2px; background: var(--logo-ray);
+}
+.page-discover .search-pill { animation: bizo-enter 260ms var(--ease-out) 60ms both; }
+.page-discover .cat-count-grid { animation: bizo-enter 260ms var(--ease-out) 120ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .page-discover .greeting, .page-discover .search-pill, .page-discover .cat-count-grid { animation: none; }
+}

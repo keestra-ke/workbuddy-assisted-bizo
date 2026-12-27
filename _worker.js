@@ -47,7 +47,7 @@ function requireUser(user) {
 }
 function shapeListing(r) {
   return {
-    id: r.id, userId: r.user_id, type: r.type, title: r.title, description: r.description,
+    id: r.id, type: r.type, title: r.title, description: r.description,
     price: r.price, priceLabel: r.price_label, estate: r.estate, distance: r.distance_km,
     condition: r.condition, availability: r.availability, category: r.category,
     photoUrl: r.photo_key ? (r.photo_key.startsWith("http") ? r.photo_key : "/media/" + r.photo_key) : "",
@@ -240,6 +240,10 @@ async function api(request, env, url) {
   }
 
   /* ---------- My Building — SERVER-SIDE AUTHORIZATION ---------- */
+  if (p === "/api/buildings" && method === "GET") {
+    const rows = await env.DB.prepare("SELECT id,name,estate FROM buildings ORDER BY name").all();
+    return json({ items: rows.results || [] });
+  }
   if (p === "/api/building/me" && method === "GET") {
     const deny = requireUser(user); if (deny) return deny;
     const member = await env.DB.prepare("SELECT bm.*, b.name AS building_name, b.estate FROM building_members bm JOIN buildings b ON b.id=bm.building_id WHERE bm.user_id=? AND bm.status='active' LIMIT 1").bind(user.id).first();
