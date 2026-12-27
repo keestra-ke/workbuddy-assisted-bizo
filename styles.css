@@ -411,7 +411,9 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stage[data-viewport="mobile390"] .header-top,
 .stage[data-viewport="mobile360"] .header-top { padding: 8px 18px 8px; }
 .stage[data-viewport="mobile390"] .app-main,
-.stage[data-viewport="mobile360"] .app-main { padding: 4px 16px 104px; overflow-y: auto; }
+.stage[data-viewport="mobile360"] .app-main { --main-gutter: 16px; --main-pad-bottom: 0px; padding: 4px var(--main-gutter) 104px; overflow-y: auto; }
+.stage[data-viewport="mobile390"] .bizo-footer,
+.stage[data-viewport="mobile360"] .bizo-footer { padding-bottom: 104px; }
 .stage[data-viewport="mobile390"] .greeting h1,
 .stage[data-viewport="mobile360"] .greeting h1 { font-size: 24px; }
 .stage[data-viewport="mobile390"] .bottom-nav,
@@ -670,3 +672,19 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .stage[data-viewport="mobile390"] .cat-count-grid .cat-count-tile,
 .stage[data-viewport="mobile360"] .cat-count-grid .cat-count-tile { flex: 0 0 150px; scroll-snap-align: start; }
+
+/* Legibility of headings and small labels directly over the Discover photo */
+.page-discover .greeting .sub,
+.page-discover .section-head h2,
+.page-discover .section-head .text-link,
+.page-discover .preview-label,
+.page-discover .section-sub {
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(6px);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+.page-discover .section-head { align-items: center; }
