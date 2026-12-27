@@ -166,7 +166,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .dnav-badge { background: var(--orange); color: var(--accent-ink); font-size: 11px; font-style: normal; font-weight: 800; min-width: 17px; height: 17px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
 
 /* Main */
-.app-main { --main-gutter: 20px; --main-pad-bottom: 24px; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px var(--main-gutter) var(--main-pad-bottom); outline: none; }
+.app-main { --main-gutter: 20px; --main-pad-bottom: 24px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px var(--main-gutter) var(--main-pad-bottom); outline: none; }
 .greeting { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
 .greeting h1 { font-size: 27px; font-weight: 800; letter-spacing: -.045em; line-height: 1.15; margin: 0; }
 .greeting .sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
@@ -290,7 +290,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .promo-market { border: 1px solid color-mix(in oklab, var(--surface) 55%, transparent);
   border-radius: var(--radius-card); overflow: hidden; position: relative; min-height: 150px; margin-top: 18px;
   display: flex; align-items: flex-end; background: color-mix(in oklab, var(--lagos-green-deep) 68%, transparent);
-  backdrop-filter: blur(8px);
 }
 .promo-copy { position: relative; z-index: 2; padding: 22px 24px; color: #F4F6F3; }
 .promo-copy h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 8px; line-height: 1.2; max-width: 20ch; }
@@ -600,22 +599,19 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .tile:nth-child(3n+2) .tile-icon { background: var(--mali-bg); color: var(--mali); }
 .tile:nth-child(3n) .tile-icon { background: var(--homes-bg); color: var(--homes); }
 
-/* Discover — original fixed market photograph behind translucent front layers.
-   Cards scroll normally over it; only the full-bleed green footer overrides it at the end. */
-.page-discover {
-  --muted: var(--ink-2);
-  background-image:
-    linear-gradient(180deg, color-mix(in oklab, var(--paper) 58%, transparent), color-mix(in oklab, var(--lagos-green-deep) 42%, transparent)),
-    url("assets/nairobi_market.jpg");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
+/* Discover — single GPU-composited sticky backdrop, no per-frame blur or fixed-bg repaint */
+.page-discover { --muted: var(--ink-2); position: relative; }
+.discover-backdrop { position: sticky; top: 0; height: 0; z-index: 0; pointer-events: none; }
+.discover-backdrop::after {
+  content: ""; position: absolute; top: 0; left: calc(-1 * var(--main-gutter)); right: calc(-1 * var(--main-gutter));
+  height: var(--main-h, 100vh); transform: translateZ(0);
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--paper) 58%, transparent), color-mix(in oklab, var(--lagos-green-deep) 42%, transparent)), url(assets/nairobi_market.jpg);
+  background-size: cover; background-position: center;
 }
-.stage[data-theme="dark"] .page-discover {
-  background-image:
-    linear-gradient(180deg, color-mix(in oklab, var(--app-bg) 52%, transparent), color-mix(in oklab, var(--lagos-green-deep) 68%, transparent)),
-    url("assets/nairobi_market.jpg");
+.stage[data-theme=dark] .discover-backdrop::after {
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--app-bg) 52%, transparent), color-mix(in oklab, var(--lagos-green-deep) 68%, transparent)), url(assets/nairobi_market.jpg);
 }
+.page-discover > :not(.discover-backdrop) { position: relative; z-index: 1; }
 .page-discover > .bizo-footer { z-index: 3; background: var(--accent); margin-top: 0; }
 /* The tail carries the same photo on a normal-scrolling layer: from the promo block
    onward the image moves up with the promo and ends at the footer's top edge. */
@@ -648,16 +644,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .page-discover .card-surface,
 .page-discover .form-card,
 .page-discover .empty {
-  background: color-mix(in oklab, var(--surface) 74%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
 }
 .page-discover .search-pill,
 .page-discover .pill,
 .page-discover .share-btn,
 .page-discover .heart,
 .page-discover .icon-btn {
-  background: color-mix(in oklab, var(--surface) 82%, transparent);
-  backdrop-filter: blur(4px);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
 }
 .page-discover .pill.is-active,
 .page-discover .heart.is-saved,
@@ -685,8 +679,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .page-discover .section-head .text-link,
 .page-discover .preview-label,
 .page-discover .section-sub {
-  background: color-mix(in oklab, var(--surface) 82%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   display: inline-flex;
@@ -696,9 +689,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .page-discover .section-head { align-items: center; }
 
 /* iOS Safari does not honour background-attachment: fixed reliably */
-@supports (-webkit-touch-callout: none) {
-  .page-discover { background-attachment: scroll; }
-}
 
 .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-pill); padding: 10px 18px; font-size: 12px; font-weight: 800; }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
@@ -784,3 +774,5 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (prefers-reduced-motion: reduce) {
   .page-discover .greeting, .page-discover .search-pill, .page-discover .cat-count-grid { animation: none; }
 }
+
+.photo-card, .nearby-card { contain: layout paint; }

@@ -147,6 +147,7 @@
     const cat = state.chips.discoverCat || "All";
     const grid = cat === "All" ? shop : shop.filter(l => l.category === cat);
     return `
+      <div class="discover-backdrop" aria-hidden="true"></div>
       <div class="greeting"><div><h1>${state.user ? "Karibu" : "Karibu, Nairobi"}</h1><div class="sub">${ICONS.pin} ${esc(state.estate)} · ${activeSet.length} listings near you</div></div></div>
       ${searchPill("Search rooms, items, fundis...")}
       ${pills([["Nearby now", "near"], ["Under KES 20k", "20k"], ["All filters", "filters"]], "discoverChip")}
