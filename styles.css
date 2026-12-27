@@ -148,7 +148,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-nav); padding: 6px;
 }
-.estate-menu button { width: 100%; text-align: left; padding: 9px 12px; border-radius: var(--radius-card); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+.estate-menu button { width: 100%; min-height: 44px; text-align: left; padding: 9px 12px; border-radius: var(--radius-card); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
 .estate-menu button:hover, .estate-menu button.is-active { background: var(--surface-2); }
 .estate-menu small { color: var(--muted); font-weight: 500; }
 .header-actions { display: flex; gap: 7px; margin-left: auto; }
@@ -315,7 +315,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .avatar-initial { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #151715; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex: 0 0 auto; }
 .verified-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--emerald); margin-top: 3px; }
 .sticky-cta { position: sticky; bottom: 84px; display: flex; gap: 10px; margin-top: 14px; }
-.cta-main { background: var(--cta); color: var(--cta-text); border-radius: var(--radius-pill); padding: 14px 18px; font-size: 14px; font-weight: 800; flex: 1; text-align: center; }
+.cta-main { background: var(--cta); min-height: 44px; color: var(--cta-text); border-radius: var(--radius-pill); padding: 14px 18px; font-size: 14px; font-weight: 800; flex: 1; text-align: center; }
 .cta-round { width: 50px; height: 50px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .safety { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 12px; padding-left: 10px; border-left: 3px solid var(--accent); }
 
@@ -337,7 +337,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* Chat / Inbox (ref 1) */
 .tab-counts { display: flex; gap: 8px; margin: 14px 0; }
 .tab-count { background: var(--surface); border-radius: var(--radius-pill); min-height: 44px; padding: 8px 13px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow); }
-.tab-count.is-active { background: var(--emerald); color: var(--accent-ink); }
+.tab-count.is-active { background: var(--emerald); color: #fff; }
 .tab-count em { font-style: normal; background: rgba(255,255,255,.3); border-radius: 999px; padding: 1px 6px; font-size: 11px; }
 .tab-count:not(.is-active) em { background: var(--accent); color: #151715; }
 .chat-list { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow); }
@@ -562,7 +562,9 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stage[data-theme="dark"] .pcard-price { color: var(--ink); }
 .stage[data-theme="dark"] .lagos-band { color: var(--lagos-amber); }
 .stage[data-theme="dark"] .lagos-band p { color: var(--ink-2); }
-.stage[data-theme="dark"] .bizo-footer { color: var(--accent-ink); border-color: var(--line); }
+.stage[data-theme="dark"] .bizo-footer,
+.stage[data-theme="dark"] .bizo-footer h3 { color: var(--accent-ink); border-color: var(--line); }
+.stage[data-theme="dark"] .tab-count.is-active { color: var(--accent-ink); }
 .stage[data-theme="dark"] .bizo-footer .f-intro p,
 .stage[data-theme="dark"] .f-col button,
 .stage[data-theme="dark"] .f-bottom { color: color-mix(in oklab, var(--accent-ink) 78%, transparent); }
@@ -697,3 +699,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @supports (-webkit-touch-callout: none) {
   .page-discover { background-attachment: scroll; }
 }
+
+.btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-pill); padding: 10px 18px; font-size: 12px; font-weight: 800; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }

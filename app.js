@@ -261,7 +261,7 @@
           <div class="section-sub" style="margin:0 0 6px;">${esc(hero.availability)}</div>
           <button type="button" class="pcard-title" style="font-size:19px;" data-action="open" data-id="${hero.id}">${esc(hero.title)}</button>
           <div class="specs"><span>${ICONS.home} ${esc(hero.specs)}</span><span>${ICONS.pin} ${esc(hero.estate)} · ${dist(hero.distance)}</span></div>
-          <div style="display:flex;gap:8px;margin-top:14px;align-items:center;"><button type="button" class="cta-main" style="padding:11px;" data-action="open" data-id="${hero.id}">View details</button>${heartBtn(hero, false)}${shareBtn(hero)}</div>
+          <div style="display:flex;gap:8px;margin-top:14px;align-items:center;"><button type="button" class="cta-main" data-action="open" data-id="${hero.id}">View details</button>${heartBtn(hero, false)}${shareBtn(hero)}</div>
         </div>
       </article>` : ""}
       <div class="section-head"><h2>More places nearby</h2><button type="button" class="text-link" data-page="filters">Filter</button></div>
