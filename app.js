@@ -202,11 +202,13 @@
       ${[inEstate.find(l => l.type === "homes"), inEstate.find(l => l.type === "services")].filter(Boolean).map(listRow).join("")}
       ${trustStrip()}
 
-      <div class="promo-market">
-        <div class="promo-copy">
-          <h2>Your neighbourhood, all in one place.</h2>
-          <p>Find rooms, items and local services around your estate.</p>
-          <button type="button" class="pill-cta" data-page="post">Post something ${ICONS.arrow}</button>
+      <div class="discover-tail">
+        <div class="promo-market">
+          <div class="promo-copy">
+            <h2>Your neighbourhood, all in one place.</h2>
+            <p>Find rooms, items and local services around your estate.</p>
+            <button type="button" class="pill-cta" data-page="post">Post something ${ICONS.arrow}</button>
+          </div>
         </div>
       </div>
     `;
