@@ -503,9 +503,10 @@
     const photoH = footer.offsetTop || (footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top + mainEl.scrollTop);
     layer.style.setProperty("--photo-h", Math.max(vh, photoH) + "px");
     const footerTop = footer.getBoundingClientRect().top - mainEl.getBoundingClientRect().top;
-    /* As the footer rises, the photo drifts upward slowly inside its clipped layer. */
-    const progress = Math.max(0, Math.min(1, (vh - footerTop) / (vh * 0.9)));
-    bg.style.transform = "translateY(" + (-progress * 16).toFixed(2) + "%) scale(1.04)";
+    /* Photo stays completely normal and still while cards scroll; only at the end,
+       as the footer rises, the crop pans upward smoothly (no zoom, no scale). */
+    const progress = Math.max(0, Math.min(1, (vh - footerTop) / (vh * 0.85)));
+    bg.style.objectPosition = "center " + (50 - progress * 22).toFixed(1) + "%";
   }
   document.getElementById("main").addEventListener("scroll", updateDiscoverParallax, { passive: true });
   window.addEventListener("resize", updateDiscoverParallax);
