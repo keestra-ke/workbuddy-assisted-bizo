@@ -1,0 +1,16 @@
+name = "bizo-blueprint-preview"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-27"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bizo-preview-db"
+database_id = "18ca5580-04b0-4fa8-91ff-6c25733a45c6"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "bizo-preview-photos"
+
+[ai]
+binding = "AI"
