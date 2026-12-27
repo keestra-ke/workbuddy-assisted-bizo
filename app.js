@@ -6,16 +6,17 @@
 
   const ESTATES = ["Kilimani", "Kileleshwa", "Westlands", "South C", "Buruburu"];
   const A = "assets/";
+  function asset(name) { return (window.BIZO_IMAGES && window.BIZO_IMAGES[name]) || A + name; }
 
   const LISTINGS = [
-    { id: "m1", type: "mali", title: 'Samsung 55" Crystal UHD TV', price: 28500, priceLabel: "", estate: "Kilimani", distance: 0.45, condition: "Like new", seller: "Wanjiru M.", verified: true, posted: "2 hours ago", img: A + "smart_tv.jpg", details: "Full smart TV with remote and wall bracket. Bought 8 months ago, original box available. Selling because upgrading size.", availability: "Available", category: "Electronics", cat: "All" },
-    { id: "m2", type: "mali", title: "Oak 3-seater sofa, warm beige", price: 18000, priceLabel: "", estate: "Kilimani", distance: 0.6, condition: "Good", seller: "David K.", verified: true, posted: "5 hours ago", img: A + "oak_sofa.jpg", details: "Solid wood frame, clean fabric, no stains. Pickup in Kilimani; buyer arranges transport.", availability: "Available", category: "Furniture", cat: "Furniture" },
-    { id: "m3", type: "mali", title: "Front-load washing machine 7kg", price: 22000, priceLabel: "", estate: "Kileleshwa", distance: 2.4, condition: "Good", seller: "Amina H.", verified: true, posted: "1 day ago", img: A + "washing_machine.jpg", details: "Working well, serviced in October. Comes with water inlet hose.", availability: "Available", category: "Appliances", cat: "Appliances" },
-    { id: "m4", type: "mali", title: "Bluetooth speaker + headphones", price: 9200, priceLabel: "", estate: "Kilimani", distance: 0.5, condition: "Like new", seller: "Kevin N.", verified: true, posted: "6 hours ago", img: A + "audio_gear.jpg", details: "Portable speaker with great battery life plus over-ear headphones, both in excellent condition.", availability: "Available", category: "Electronics", cat: "Electronics" },
-    { id: "h1", type: "homes", title: "1-bedroom furnished apartment", price: 45000, priceLabel: "/month", estate: "Kilimani", distance: 0.9, condition: "Furnished", seller: "Kilimani Heights", verified: true, posted: "Today", img: A + "kilimani_room.jpg", details: "Bright 1-bedroom on the 3rd floor, water and garbage included. Secure building with caretaker.", availability: "Available now", category: "Apartment", cat: "Apartments", specs: "1 bed · 1 bath · 58 sqm" },
-    { id: "h2", type: "homes", title: "Master room with balcony", price: 22000, priceLabel: "/month", estate: "Kileleshwa", distance: 2.1, condition: "Room", seller: "Grace M.", verified: true, posted: "1 day ago", img: A + "master_room.jpg", details: "Spacious room in a 3-bedroom apartment, shared kitchen, own balcony. Quiet street.", availability: "From 5 Jan", category: "Room", cat: "Rooms", specs: "1 room · shared bath · balcony" },
-    { id: "h3", type: "homes", title: "Studio apartment near Yaya Centre", price: 32000, priceLabel: "/month", estate: "Kilimani", distance: 1.4, condition: "Studio", seller: "Samuel R.", verified: true, posted: "2 days ago", img: A + "kilimani_room.jpg", details: "Open-plan studio, tiled floor, ample storage. Walking distance to shops and matatu stage.", availability: "Available now", category: "Studio", cat: "Studios", specs: "Studio · 1 bath · 40 sqm" },
-    { id: "s1", type: "services", title: "Fundi — plumbing & leak repairs", price: 1500, priceLabel: "call-out", estate: "Kilimani", distance: 1.0, condition: "Phone verified", seller: "Joseph Mwangi", verified: true, posted: "Active today", img: A + "fundi_portrait.jpg", details: "Pipe leaks, taps, toilets, water heaters and general plumbing for homes in Kilimani and Kileleshwa.", availability: "Available today", category: "Plumbing", cat: "All" },
+    { id: "m1", type: "mali", title: 'Samsung 55" Crystal UHD TV', price: 28500, priceLabel: "", estate: "Kilimani", distance: 0.45, condition: "Like new", seller: "Wanjiru M.", verified: true, posted: "2 hours ago", img: asset("smart_tv.jpg"), details: "Full smart TV with remote and wall bracket. Bought 8 months ago, original box available. Selling because upgrading size.", availability: "Available", category: "Electronics", cat: "All" },
+    { id: "m2", type: "mali", title: "Oak 3-seater sofa, warm beige", price: 18000, priceLabel: "", estate: "Kilimani", distance: 0.6, condition: "Good", seller: "David K.", verified: true, posted: "5 hours ago", img: asset("oak_sofa.jpg"), details: "Solid wood frame, clean fabric, no stains. Pickup in Kilimani; buyer arranges transport.", availability: "Available", category: "Furniture", cat: "Furniture" },
+    { id: "m3", type: "mali", title: "Front-load washing machine 7kg", price: 22000, priceLabel: "", estate: "Kileleshwa", distance: 2.4, condition: "Good", seller: "Amina H.", verified: true, posted: "1 day ago", img: asset("washing_machine.jpg"), details: "Working well, serviced in October. Comes with water inlet hose.", availability: "Available", category: "Appliances", cat: "Appliances" },
+    { id: "m4", type: "mali", title: "Bluetooth speaker + headphones", price: 9200, priceLabel: "", estate: "Kilimani", distance: 0.5, condition: "Like new", seller: "Kevin N.", verified: true, posted: "6 hours ago", img: asset("audio_gear.jpg"), details: "Portable speaker with great battery life plus over-ear headphones, both in excellent condition.", availability: "Available", category: "Electronics", cat: "Electronics" },
+    { id: "h1", type: "homes", title: "1-bedroom furnished apartment", price: 45000, priceLabel: "/month", estate: "Kilimani", distance: 0.9, condition: "Furnished", seller: "Kilimani Heights", verified: true, posted: "Today", img: asset("kilimani_room.jpg"), details: "Bright 1-bedroom on the 3rd floor, water and garbage included. Secure building with caretaker.", availability: "Available now", category: "Apartment", cat: "Apartments", specs: "1 bed · 1 bath · 58 sqm" },
+    { id: "h2", type: "homes", title: "Master room with balcony", price: 22000, priceLabel: "/month", estate: "Kileleshwa", distance: 2.1, condition: "Room", seller: "Grace M.", verified: true, posted: "1 day ago", img: asset("master_room.jpg"), details: "Spacious room in a 3-bedroom apartment, shared kitchen, own balcony. Quiet street.", availability: "From 5 Jan", category: "Room", cat: "Rooms", specs: "1 room · shared bath · balcony" },
+    { id: "h3", type: "homes", title: "Studio apartment near Yaya Centre", price: 32000, priceLabel: "/month", estate: "Kilimani", distance: 1.4, condition: "Studio", seller: "Samuel R.", verified: true, posted: "2 days ago", img: asset("kilimani_room.jpg"), details: "Open-plan studio, tiled floor, ample storage. Walking distance to shops and matatu stage.", availability: "Available now", category: "Studio", cat: "Studios", specs: "Studio · 1 bath · 40 sqm" },
+    { id: "s1", type: "services", title: "Fundi — plumbing & leak repairs", price: 1500, priceLabel: "call-out", estate: "Kilimani", distance: 1.0, condition: "Phone verified", seller: "Joseph Mwangi", verified: true, posted: "Active today", img: asset("fundi_portrait.jpg"), details: "Pipe leaks, taps, toilets, water heaters and general plumbing for homes in Kilimani and Kileleshwa.", availability: "Available today", category: "Plumbing", cat: "All" },
     { id: "s2", type: "services", title: "House cleaning & ironing", price: 1200, priceLabel: "/visit", estate: "Kilimani", distance: 0.6, condition: "Phone verified", seller: "Esther W.", verified: true, posted: "Active today", img: "", details: "Regular and one-off cleaning, laundry and ironing. Supplies provided on request.", availability: "Mon–Sat", category: "Cleaning", cat: "All" }
   ];
 
@@ -147,6 +148,7 @@
       </div>
       ${searchPill("Search rooms, items, fundis...", "filters")}
       ${pills([["Nearby now", "near"], ["Available today", "today"], ["Under KES 20k", "20k"], ["All filters", "filters"]], "", "")}
+      ${catCountGrid()}
 
       <div class="section-head"><h2>Items you'll love</h2><span class="more" data-page="mali">See all →</span></div>
       <div class="section-sub"><span class="dot-live"></span>Available near you now</div>
@@ -159,7 +161,7 @@
       </article>`).join("")}</div>
 
       <div class="promo-market">
-        <img src="${A}nairobi_market.jpg" alt="Nairobi neighbourhood market" />
+        <img src="${asset("nairobi_market.jpg")}" alt="Nairobi neighbourhood market" />
         <div class="promo-copy">
           <div class="eyebrow">Made for Nairobi estates</div>
           <h2>Your neighbourhood, all in one place.</h2>
@@ -173,6 +175,7 @@
 
       <div class="section-head"><h2>Homes & services near you</h2><span class="more" data-page="homes">Explore →</span></div>
       ${[LISTINGS[4], LISTINGS[7]].map(listRow).join("")}
+      ${trustStrip()}
     `;
   }
 
@@ -185,13 +188,16 @@
       if (k === "maliNear") items = items.filter(l => l.distance <= Number(v));
     }
     return `
-      <div class="greeting"><div><h1>Mali Mali</h1><div class="sub">${ICONS.pin} ${esc(state.estate)}, Nairobi · neighbour-to-neighbour</div></div></div>
+      ${lagosBand()}
       ${searchPill("Search items for sale...", "filters")}
       ${pills([["All", "All"], ["Furniture", "Furniture"], ["Electronics", "Electronics"], ["Appliances", "Appliances"]], state.chips.maliCat, "maliCat")}
       ${pills([["Nearby ≤1 km", "1"], ["Under KES 20k", "20000"], ["Clear", ""]], state.chips.maliPrice, "maliPrice")}
-      <div class="section-sub">${items.length} listings · clear prices, condition and distance</div>
+      ${catCountGrid()}
+      <div class="section-head"><h2>Fresh on the market</h2><span class="more" data-page="post">Post an item →</span></div>
+      <div class="section-sub">${items.length} listings around ${esc(state.estate)} · clear prices, condition and distance</div>
       ${items.length ? `<div class="photo-grid">${items.map(photoCard).join("")}</div>`
         : `<div class="empty"><h3>No items match</h3><p>Try clearing a filter.</p><button type="button" class="pill is-active" data-action="clear-chips">Clear filters</button></div>`}
+      ${trustStrip()}
     `;
   }
 
@@ -416,13 +422,57 @@
   }
   function closeShare() { document.getElementById("sheetBackdrop").hidden = true; }
 
+  function lagosBand() {
+    return `<section class="lagos-band">
+      <h1>Buy &amp; sell around your estate, with neighbours you know.</h1>
+      <p>From Kilimani to Kileleshwa, list your item, find what you need nearby and chat directly with the seller.</p>
+      <div class="lagos-features">
+        <span>${ICONS.check} Free to list</span>
+        <span>${ICONS.check} Chat sellers directly</span>
+        <span>${ICONS.check} Every listing reviewed</span>
+      </div>
+    </section>`;
+  }
+  function catCountGrid() {
+    const cats = [
+      ["Mali Mali", "Items for sale", "mali", "photo-grid"],
+      ["Homes", "Rooms & rentals", "homes", "photo-grid"],
+      ["Services", "Fundis & providers", "services", "photo-grid"],
+      ["My Building", "Residents only", "mybuilding", "photo-grid"]
+    ];
+    return `<div class="cat-count-grid">${cats.map(([name, sub, page]) => {
+      const n = LISTINGS.filter(l => l.type === page).length;
+      const count = page === "mybuilding" ? "Members only" : n + (n === 1 ? " listing" : " listings");
+      return `<button type="button" class="cat-count-tile" data-page="${page}"><b>${name}</b><span>${sub} · ${count}</span></button>`;
+    }).join("")}</div>`;
+  }
+  function trustStrip() {
+    return `<div class="trust-strip">
+      <div class="t-item">${ICONS.check}<b>Free to list</b><p>Post your item for free. Every listing is reviewed before it goes live.</p></div>
+      <div class="t-item">${ICONS.chat}<b>Chat sellers directly</b><p>Agree the price, meet around the estate, inspect the item and pay the seller yourself.</p></div>
+      <div class="t-item">${ICONS.shield}<b>Stay safe on BIZO</b><p>Keep conversations in Inbox. Report and block are available on every listing.</p></div>
+    </div>`;
+  }
+  function footerHtml() {
+    return `<footer class="bizo-footer">
+      <div class="f-intro"><h3>The trusted local marketplace for new &amp; decluttered goods and homes across Nairobi.</h3>
+        <p>Free to list. Browse what neighbours are selling around your estate, message sellers directly, and join your building community.</p></div>
+      <div class="f-cols">
+        <div class="f-col"><b>Discover</b><button type="button" data-page="discover">Browse listings</button><button type="button" data-page="mali">Featured items</button><button type="button" data-page="homes">In my city</button></div>
+        <div class="f-col"><b>Buy &amp; sell</b><button type="button" data-page="post">Post an item</button><button type="button" data-page="services">Find a service</button><button type="button" data-page="inbox">My conversations</button></div>
+        <div class="f-col"><b>Trust &amp; safety</b><button type="button" data-action="toast" data-msg="Safety tips: meet in a public place, inspect before paying.">Safety tips</button><button type="button" data-action="toast" data-msg="Report and block are available on every conversation and listing.">Report &amp; block</button><button type="button" data-page="mybuilding">My Building privacy</button></div>
+      </div>
+      <div class="f-bottom"><span>© 2026 BIZO · Bingwa Zone · Nairobi</span><span>About us · Terms &amp; conditions · Privacy policy · Marketplace policies</span></div>
+    </footer>`;
+  }
+
   function render() {
     const pages = {
       discover: renderDiscover, mali: renderMali, homes: renderHomes, services: renderServices,
       inbox: renderInbox, thread: renderThread, listing: renderListing, post: renderPost,
       filters: renderFilters, mybuilding: renderMyBuilding, account: renderAccount
     };
-    document.getElementById("main").innerHTML = (pages[state.page] || renderDiscover)();
+    document.getElementById("main").innerHTML = (pages[state.page] || renderDiscover)() + footerHtml();
     document.getElementById("estateLabel").textContent = state.estate;
     document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("is-active", el.dataset.page === state.page));
     const count = String(state.threads.length);
@@ -524,7 +574,7 @@
       const fd = new FormData(e.target);
       const type = state.postCategory;
       const numeric = [...e.target.querySelectorAll('input[type="number"]')].map(i => Number(i.value) || 0)[0] || 12000;
-      const imgMap = { mali: A + "oak_sofa.jpg", homes: A + "kilimani_room.jpg", services: A + "fundi_portrait.jpg" };
+      const imgMap = { mali: asset("oak_sofa.jpg"), homes: asset("kilimani_room.jpg"), services: asset("fundi_portrait.jpg") };
       const item = { id: "new" + Date.now(), type, title: fd.get("title") || "New listing", price: numeric,
         priceLabel: type === "homes" ? "/month" : "", estate: fd.get("estate") || state.estate,
         distance: 0.4, condition: type === "services" ? "Phone verified" : "Good", seller: "You",
