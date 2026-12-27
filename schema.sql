@@ -76,6 +76,9 @@ CREATE TABLE IF NOT EXISTS building_members (
   user_id TEXT NOT NULL,
   status TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'resident',
+  scope TEXT,
+  valid_until TEXT,
+  revoked_at TEXT,
   created_at TEXT NOT NULL,
   PRIMARY KEY (building_id, user_id)
 );

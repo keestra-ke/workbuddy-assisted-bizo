@@ -123,6 +123,10 @@ async function api(request, env, url) {
     const maxPrice = Number(url.searchParams.get("maxPrice") || 0);
     const maxDistance = Number(url.searchParams.get("maxDistance") || 0);
     const category = url.searchParams.get("category");
+    if (url.searchParams.get("mine") === "1") {
+      if (!user) return json({ error: "Sign in required" }, 401);
+      where.push("l.user_id=?"); args.push(user.id);
+    }
     if (q) { where.push("(l.title LIKE ? OR l.description LIKE ? OR l.estate LIKE ? OR l.category LIKE ?)"); args.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`); }
     if (type) { where.push("l.type=?"); args.push(type); }
     if (estate) { where.push("l.estate=?"); args.push(estate); }
@@ -246,12 +250,12 @@ async function api(request, env, url) {
   }
   if (p === "/api/building/me" && method === "GET") {
     const deny = requireUser(user); if (deny) return deny;
-    const member = await env.DB.prepare("SELECT bm.*, b.name AS building_name, b.estate FROM building_members bm JOIN buildings b ON b.id=bm.building_id WHERE bm.user_id=? AND bm.status='active' LIMIT 1").bind(user.id).first();
+    const member = await env.DB.prepare("SELECT bm.*, b.name AS building_name, b.estate FROM building_members bm JOIN buildings b ON b.id=bm.building_id WHERE bm.user_id=? AND bm.status='active' AND (bm.revoked_at IS NULL) AND (bm.valid_until IS NULL OR bm.valid_until>?) LIMIT 1").bind(user.id, now().slice(0, 10)).first();
     const requestRow = await env.DB.prepare("SELECT r.status, b.name AS building_name FROM building_join_requests r LEFT JOIN buildings b ON b.id=r.building_id WHERE r.user_id=? ORDER BY r.created_at DESC LIMIT 1").bind(user.id).first();
     if (!member) return json({ access: "none", requestStatus: requestRow ? requestRow.status : null, requestedBuilding: requestRow ? requestRow.building_name : null, notices: [], repairs: [] });
     const notices = await env.DB.prepare("SELECT * FROM building_notices WHERE building_id=? ORDER BY created_at DESC LIMIT 20").bind(member.building_id).all();
     const repairs = await env.DB.prepare("SELECT * FROM building_repairs WHERE building_id=? ORDER BY created_at DESC LIMIT 20").bind(member.building_id).all();
-    return json({ access: "active", building: member.building_name, estate: member.estate, role: member.role, notices: notices.results || [], repairs: repairs.results || [] });
+    return json({ access: "active", building: member.building_name, estate: member.estate, role: member.role, scope: member.scope || null, validUntil: member.valid_until || null, notices: notices.results || [], repairs: repairs.results || [] });
   }
   if (p === "/api/building/join-requests" && method === "POST") {
     const deny = requireUser(user); if (deny) return deny;
@@ -264,7 +268,7 @@ async function api(request, env, url) {
   }
   if (p === "/api/building/repairs" && method === "POST") {
     const deny = requireUser(user); if (deny) return deny;
-    const member = await env.DB.prepare("SELECT * FROM building_members WHERE user_id=? AND status='active' LIMIT 1").bind(user.id).first();
+    const member = await env.DB.prepare("SELECT * FROM building_members WHERE user_id=? AND status='active' AND (revoked_at IS NULL) AND (valid_until IS NULL OR valid_until>?) LIMIT 1").bind(user.id, now().slice(0, 10)).first();
     if (!member) return json({ error: "Active building membership required" }, 403);
     const b = await request.json();
     const body = String(b.body || "").trim();
@@ -275,7 +279,7 @@ async function api(request, env, url) {
   }
   if (p === "/api/building/notices" && method === "POST") {
     const deny = requireUser(user); if (deny) return deny;
-    const member = await env.DB.prepare("SELECT * FROM building_members WHERE user_id=? AND status='active' AND role IN ('caretaker','admin') LIMIT 1").bind(user.id).first();
+    const member = await env.DB.prepare("SELECT * FROM building_members WHERE user_id=? AND status='active' AND (revoked_at IS NULL) AND (valid_until IS NULL OR valid_until>?) AND role IN ('caretaker','admin') LIMIT 1").bind(user.id, now().slice(0, 10)).first();
     if (!member) return json({ error: "Caretaker or admin role required" }, 403);
     const b = await request.json();
     await env.DB.prepare("INSERT INTO building_notices (id,building_id,title,body,severity,created_at) VALUES (?,?,?,?,?,?)")

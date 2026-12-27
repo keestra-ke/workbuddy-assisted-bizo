@@ -285,6 +285,14 @@
       <form class="composer" id="composerForm"><input type="text" name="body" placeholder="Write a message..." autocomplete="off" required /><button type="submit" aria-label="Send">${ICONS.send}</button></form>
       <div class="safety">Keep conversations in BIZO Inbox. Meet around the estate in a public place.</div>`;
   }
+  function renderMyPosts() {
+    if (!state.user) return `<div class="greeting"><div><h1>My posts</h1><div class="sub">Sign in to see your listings</div></div></div>
+      <div class="gate-card"><div class="gate-icon">${ICONS.lock}</div><h2>Sign in to view your posts</h2><button type="button" class="cta-main" data-page="account">Sign in</button></div>`;
+    return `<div class="greeting"><div><h1>My posts</h1><div class="sub">${state.items.length} listing${state.items.length === 1 ? "" : "s"} published by you</div></div></div>
+      ${introHtml()}${previewLabel(state.items.length)}
+      ${state.items.length ? state.items.map(listRow).join("")
+        : `<div class="empty"><h3>You have not posted yet</h3><p>List an item, room or service for neighbours near your estate.</p><button type="button" class="btn btn-primary" data-page="post">Post something</button></div>`}`;
+  }
   function renderFilters() {
     const f = state.filters;
     return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0 14px;"><button type="button" class="round-action" data-action="back" aria-label="Back">${ICONS.back}</button><h1 style="font-size:21px;font-weight:800;margin:0;">Filters</h1></div>
@@ -314,7 +322,7 @@
       <div class="gate-card"><div class="gate-icon">${ICONS.lock}</div><h2>${b && b.requestStatus ? "Request " + esc(b.requestStatus) : "No active membership"}</h2>
         <p>${b && b.requestedBuilding ? "Your request for " + esc(b.requestedBuilding) + " is " + esc(b.requestStatus) + ". Pending or declined applicants see only their own request status, never private building content." : localBuilding ? "Request to join your building; only your own request status will be shown until an admin approves it." : "No building is registered for your estate yet."}</p>
         ${(b && b.requestStatus === "pending") || !localBuilding ? "" : `<button type="button" class="cta-main" style="display:block;" data-action="join-building" data-building="${esc(localBuilding.name)}">Request to join ${esc(localBuilding.name)}</button>`}</div>`;
-    return `<div class="greeting"><div><h1>${esc(b.building)}</h1><div class="sub">${esc(b.role)} · ${esc(b.estate)} · server-authorised member</div></div></div>
+    return `<div class="greeting"><div><h1>${esc(b.building)}</h1><div class="sub">${esc(b.role)}${b.scope ? " · " + esc(b.scope) : ""}${b.validUntil ? " · valid to " + esc(b.validUntil) : ""} · server-authorised</div></div></div>
       <div class="section-head"><h2>Notices</h2></div>
       ${b.notices.length ? b.notices.map(n => `<div class="notice-card"><div class="notice-top"><b>${esc(n.title)}</b><span class="${n.severity === "important" ? "tag-red" : "tag-green"}">${esc(n.severity)}</span></div><p>${esc(n.body)}</p></div>`).join("")
         : `<div class="card-surface"><p>No notices yet.</p></div>`}
@@ -338,9 +346,11 @@
         <div class="verification-note">${u.phoneVerified ? "BIZO verified " + esc(u.verificationMethod) + " on " + esc(u.verificationTime) + " by " + esc(u.verificationActor) : "Phone verification: Not stated"}</div></div></div>
       <div class="rows">
         <button type="button" class="row" data-action="toast" data-msg="Your saved listings: ${state.saved.size}."><span class="ic">${ICONS.bookmark}</span>Saved listings <span class="chev">${ICONS.chev}</span></button>
+        <button type="button" class="row" data-page="myposts"><span class="ic">${ICONS.plus}</span>My posts <span class="chev">${ICONS.chev}</span></button>
         <button type="button" class="row" data-page="inbox"><span class="ic">${ICONS.chat}</span>Inbox <span class="chev">${ICONS.chev}</span></button>
         <button type="button" class="row" data-page="mybuilding"><span class="ic">${ICONS.home}</span>My Building <span class="chev">${ICONS.chev}</span></button>
-        <button type="button" class="row" data-action="ask"><span class="ic">${ICONS.spark}</span>Ask BIZO <span class="chev">${ICONS.chev}</span></button>
+        <button type="button" class="row" data-action="toast" data-msg="Signed in with a HttpOnly bizo_sid session. No payment data or rent ledgers are collected."><span class="ic">${ICONS.lock}</span>Privacy &amp; security <span class="chev">${ICONS.chev}</span></button>
+        <button type="button" class="row" data-action="ask"><span class="ic">${ICONS.spark}</span>Support · Ask BIZO <span class="chev">${ICONS.chev}</span></button>
         <button type="button" class="row danger" data-action="logout">Log out</button>
       </div>`;
   }
@@ -353,7 +363,7 @@
     const pages = {
       discover: renderDiscover, mali: renderMali, homes: renderHomes, services: renderServices,
       inbox: renderInbox, thread: renderThread, listing: renderListing, post: renderPost,
-      filters: renderFilters, mybuilding: renderMyBuilding, account: renderAccount
+      filters: renderFilters, mybuilding: renderMyBuilding, account: renderAccount, myposts: renderMyPosts
     };
     mainEl.innerHTML = (pages[state.page] || renderDiscover)() + footerHtml();
     if (sig && sig !== "||||") {
@@ -374,7 +384,7 @@
     if (!replace && page !== state.page) { state.history.push(state.page); if (state.history.length > 20) state.history.shift(); }
     state.page = page; state.chips = {}; state.error = ""; state.postError = ""; render();
     document.getElementById("main").scrollTop = 0;
-    if (page === "filters") { await loadListings(); render(); return; }
+    if (page === "filters" || page === "myposts") { await loadListings(); render(); return; }
     if (page === "inbox") { await loadConversations(); render(); return; }
     if (page === "mybuilding") { await loadBuilding(); render(); return; }
   }
@@ -384,7 +394,8 @@
   async function loadListings() {
     state.loading = true; state.error = "";
     const qs = new URLSearchParams();
-    if (state.page === "filters") Object.entries(state.filters).forEach(([k, v]) => { if (v) qs.set(k, v); });
+    if (state.page === "myposts") qs.set("mine", "1");
+    else if (state.page === "filters") Object.entries(state.filters).forEach(([k, v]) => { if (v) qs.set(k, v); });
     else { qs.set("estate", state.estate); qs.set("type", state.page === "mali" || state.page === "homes" || state.page === "services" ? state.page : ""); }
     try {
       const d = await api("/api/listings?" + qs.toString());
@@ -675,6 +686,7 @@
   });
 
   /* ---------------- Boot ---------------- */
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   (async function boot() {
     const params = new URLSearchParams(location.search);
     await Promise.all([loadListings(), refreshUser(), api("/api/buildings").then(d => { state.buildings = d.items || []; }).catch(() => {})]);
