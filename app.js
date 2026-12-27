@@ -204,7 +204,7 @@
       <div class="photo-grid">${grid.map(photoCard).join("")}</div>
 
       <div class="section-head"><h2>Homes & services near you</h2><button type="button" class="text-link" data-page="homes">Explore</button></div>
-      ${[inEstate.find(l => l.type === "homes"), inEstate.find(l => l.type === "services")].filter(Boolean).map(listRow).join("")}
+      ${[activeSet.find(l => l.type === "homes"), activeSet.find(l => l.type === "services")].filter(Boolean).map(listRow).join("")}
       ${trustStrip()}
 
       <div class="discover-tail">
@@ -237,7 +237,7 @@
         <button type="button" class="pill ${state.chips.maliPrice === "20000" ? "is-active" : ""}" data-action="chip" data-key="maliPrice" data-value="20000">Under KES 20k</button>
         ${state.chips.maliNear || state.chips.maliPrice ? `<button type="button" class="pill" data-action="clear-chips">Clear filters</button>` : ""}
       </div>
-      ${catCountGrid(base)}
+      ${catCountGrid(scopedListings())}
       <div class="section-head"><h2>New around ${esc(state.estate)}</h2><button type="button" class="text-link" data-page="post">Post an item</button></div>
       ${previewLabel(items.length)}
       ${items.length ? `<div class="photo-grid">${items.map(photoCard).join("")}</div>`
@@ -524,9 +524,12 @@
     }
     document.getElementById("estateLabel").textContent = state.estate;
     document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("is-active", el.dataset.page === state.page));
-    const count = String(state.threads.length);
-    document.getElementById("dnavBadge").textContent = count;
-    document.getElementById("bnavBadge").textContent = count;
+    const unread = state.threads.reduce((n, t) => n + (t.unread || 0), 0);
+    for (const id of ["dnavBadge", "bnavBadge"]) {
+      const el = document.getElementById(id);
+      el.textContent = unread ? String(unread) : "";
+      el.hidden = !unread;
+    }
     const btn = document.getElementById("residentPreviewToggle");
     btn.setAttribute("aria-pressed", String(state.residentPreview));
     btn.textContent = "Resident view: " + (state.residentPreview ? "ON" : "OFF");
